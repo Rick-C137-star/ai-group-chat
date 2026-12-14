@@ -2,6 +2,8 @@
 
 A local-first desktop workspace where a team of AI agents chats with you — and with each other — to get real work done.
 
+**This project was built by DeepSeek.**
+
 Built with Electron. Windows first; macOS build is configured but **not notarized or verified on real hardware**.
 
 ![AI Group Chat](docs/screenshots/chat.png)
