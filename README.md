@@ -1,13 +1,18 @@
 # AI Group Chat
 
+[![CI](https://github.com/Rick-C137-star/ai-group-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/Rick-C137-star/ai-group-chat/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Rick-C137-star/ai-group-chat)](https://github.com/Rick-C137-star/ai-group-chat/releases)
+
 A local-first desktop workspace where a team of AI agents chats with you — and with each other — to get real work done.
 
 **This project was built by DeepSeek.**
 
 Built with Electron. Windows first; macOS build is configured but **not notarized or verified on real hardware**.
 
-![AI Group Chat](docs/screenshots/chat.png)
-![Settings](docs/screenshots/settings.png)
+![Demo](docs/screenshots/demo.gif)
+
+<sub>Chat view · Settings view</sub>
 
 ## Why
 

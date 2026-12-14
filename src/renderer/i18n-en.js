@@ -357,7 +357,52 @@
   "打开": "Open",
   "复制": "Copy",
   "删除": "Delete",
-  "确认": "Confirm"
+  "确认": "Confirm",
+  "选择一位联系人或一个群聊": "Select a contact or chat",
+  "查看资料、发消息或管理成员": "View profiles, send messages, or manage members",
+  "按需接话": "Speak on demand",
+  "分项为本地估算": "Local estimated breakdown",
+  "系统提示词": "System prompt",
+  "工具定义": "Tool definitions",
+  "对话消息": "Messages",
+  "记忆与资料": "Memory & library",
+  "团队": "Team",
+  "记录": "Notes",
+  "搜索 API 密钥": "Search API key",
+  "识图密钥": "Vision API key",
+  "AI 能自主做哪些事。默认只开低风险的；改动立即生效，不用点保存。": "What AI may do on its own. Only low-risk actions are on by default; changes apply immediately, no Save needed.",
+  "群里讨论的方式、所有 AI 要守的规则。": "How group discussions run, and the rules all AIs must follow.",
+  "多轮讨论上限": "Max discussion rounds",
+  "导出全部数据": "Export all data",
+  "导入备份": "Import backup",
+  "名字": "Name",
+  "备注名（优先显示）": "Display name (shown first)",
+  "头像字": "Avatar initials",
+  "头像颜色": "Avatar color",
+  "头衔": "Title",
+  "部门": "Department",
+  "自我介绍（与记忆本共用）": "Self-introduction (shared with memory)",
+  "补充人设 / 说话风格（职责仍是侧重点）": "Extra persona / speaking style (role is the focus)",
+  "提供方": "Provider",
+  "模型ID / 接入点ID": "Model ID / endpoint ID",
+  "画图模型（文生图，可选；留空则用设置里的全局默认）": "Image model (optional; empty = global default)",
+  "画图接口地址（留空=火山方舟，用全局豆包密钥）": "Image endpoint (empty = Volcengine Ark, uses global Doubao key)",
+  "专属API Key（留空保留或用此提供方全局密钥）": "Dedicated API key (empty = keep existing / use provider global key)",
+  "清除此成员的专属密钥": "Clear this member’s dedicated key",
+  "用户说的": "Said by the user",
+  "资料读到": "Read from library",
+  "我推断的": "Inferred by me",
+  "私聊": "Direct message",
+  "此AI（跨场景）": "This AI (across scenarios)",
+  "未归类": "Uncategorized",
+  "事实": "Fact",
+  "偏好": "Preference",
+  "决定": "Decision",
+  "关系": "Relationship",
+  "做法": "Approach",
+  "收入范围": "Income scope",
+  "给谁": "Recipient",
+  "当前参考模型「grok-4.7」，上限 128K。Grok 各型号窗口不一，未在本程序单独声明时按 128K 参考上限（非官方保证，未编造更大窗口）。按当前窗口实际入模内容本地估算。": "Current reference model “grok-4.7”, 128K limit. Grok models have different context windows; when not declared here, 128K is used as a reference cap (not an official guarantee). Locally estimated from the content actually sent in the current window."
 };
   const ATTRS = {
   "aria-label=最小化": "Minimize",
@@ -418,36 +463,27 @@
   "placeholder=搜索标题或摘要": "Search titles or summaries",
   "title=按分类浏览：资料、记忆、技能卡": "Browse by category: files, memory, skill cards",
   "placeholder=网页标题（可空）": "Page title (optional)",
-  "placeholder=https:// 网页地址（先记为书签）": "https:// page URL (saved as a bookmark first)"
+  "placeholder=https:// 网页地址（先记为书签）": "https:// page URL (saved as a bookmark first)",
+  "title=群成员（打开聊天信息）": "Group members (open chat info)",
+  "title=本轮谁说：点开勾选": "Who speaks this turn: click to choose",
+  "title=本轮只让「成员一」说": "Only 成员一 may speak this turn",
+  "aria-label=更多工具": "More tools",
+  "aria-label=上下文已用 1%": "Context used 1%"
 };
-  const SKIP = '.bubble-text,.msg-content,.recording-report,.sys-note,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,.msg-name,.msg-avatar,.avatar,.avatar-me,.session-name,.preview,#chatTitle,#chatSub,textarea,script,style,code,pre';
-  function enText(raw){
-    const t=String(raw||'').trim(); if(!t) return null; if(TEXT[t]) return TEXT[t];
-    let m=t.match(/^(\d+)\s*人$/); if(m) return m[1]+' members';
-    m=t.match(/^(\d+)\s*个成员$/); if(m) return m[1]+' members';
-    m=t.match(/^(\d+)\s*条$/); if(m) return m[1]+' items';
-    m=t.match(/^昨天\s*(\d{1,2}:\d{2})$/); if(m) return 'Yesterday '+m[1];
-    m=t.match(/^(\d+)\s*分钟前$/); if(m) return m[1]+' min ago';
-    m=t.match(/^(\d+)\s*小时前$/); if(m) return m[1]+' hr ago';
-    return null;
-  }
-  function applyText(root){
-    if(!root||!root.ownerDocument) return;
-    const w=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
-      const p=node.parentElement; if(!p||!/[\u4e00-\u9fff]/.test(node.nodeValue||'')) return NodeFilter.FILTER_REJECT;
-      if(p.closest(SKIP)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT;
-    }});
-    const nodes=[]; let n; while((n=w.nextNode())) nodes.push(n);
-    for(const node of nodes){ const raw=node.nodeValue||''; const en=enText(raw.trim()); if(!en) continue; node.nodeValue=(raw.match(/^\s*/)[0]||'')+en+(raw.match(/\s*$/)[0]||''); }
-  }
-  function applyAttrs(root){
-    if(!root||!root.querySelectorAll) return;
-    for(const el of root.querySelectorAll('[placeholder],[title],[aria-label]')){
-      for(const a of ['placeholder','title','aria-label']){ const v=el.getAttribute(a); if(!v) continue; const key=a+'='+v; if(ATTRS[key]){el.setAttribute(a,ATTRS[key]);continue;} const en=enText(v); if(en&&a!=='placeholder') el.setAttribute(a,en); }
-    }
-  }
-  function run(root){root=root||document.body; applyText(root); applyAttrs(root);}
-  let timer=null; function schedule(){if(timer)return;timer=setTimeout(()=>{timer=null;run(document.body);},40);}
+  const SKIP='.bubble-text,.msg-content,.recording-report,.sys-note,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,.msg-name,.msg-avatar,.avatar,.avatar-me,.session-name,.preview,#chatTitle,#chatSub,textarea,script,style,code,pre';
+  function enText(raw){const t=String(raw||'').trim();if(!t)return null;if(TEXT[t])return TEXT[t];
+    let m=t.match(/^(\d+)\s*人$/);if(m)return m[1]+' members';
+    m=t.match(/^(\d+)\s*个成员$/);if(m)return m[1]+' members';
+    m=t.match(/^(\d+)\s*条$/);if(m)return m[1]+' items';
+    m=t.match(/^上下文已用\s*(\d+)%$/);if(m)return 'Context used '+m[1]+'%';
+    m=t.match(/^昨天\s*(\d{1,2}:\d{2})$/);if(m)return 'Yesterday '+m[1];
+    m=t.match(/^(\d+)\s*分钟前$/);if(m)return m[1]+' min ago';
+    m=t.match(/^(\d+)\s*小时前$/);if(m)return m[1]+' hr ago';
+    return null;}
+  function applyText(root){if(!root||!root.ownerDocument)return;const w=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||!/[\u4e00-\u9fff]/.test(node.nodeValue||''))return NodeFilter.FILTER_REJECT;if(p.closest(SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});const nodes=[];let n;while((n=w.nextNode()))nodes.push(n);for(const node of nodes){const raw=node.nodeValue||'';const en=enText(raw.trim());if(!en)continue;node.nodeValue=(raw.match(/^\s*/)[0]||'')+en+(raw.match(/\s*$/)[0]||'');}}
+  function applyAttrs(root){if(!root||!root.querySelectorAll)return;for(const el of root.querySelectorAll('[placeholder],[title],[aria-label]')){for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute(a);if(!v)continue;const key=a+'='+v;if(ATTRS[key]){el.setAttribute(a,ATTRS[key]);continue;}const en=enText(v);if(en&&a!=='placeholder')el.setAttribute(a,en);}}}
+  function run(root){root=root||document.body;applyText(root);applyAttrs(root);}
+  let timer=null;function schedule(){if(timer)return;timer=setTimeout(()=>{timer=null;run(document.body);},40);}
   document.documentElement.lang='en';
   if(document.body){run(document.body);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
   window.AIGC_I18N={run,enText};
