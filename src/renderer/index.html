@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: library:; media-src 'self' library: recording: blob:; connect-src 'self' library: recording:;" />
+  <title>AI 群聊</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="skin.css" />
+  <link rel="stylesheet" href="settings-page.css" />
+  <link rel="stylesheet" href="window-chrome.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div id="winTitlebar">
+    <div class="tb-drag"></div>
+    <div class="tb-controls">
+      <button type="button" data-win="minimize" aria-label="最小化">—</button>
+      <button type="button" data-win="max" aria-label="最大化">□</button>
+      <button type="button" data-win="close" aria-label="关闭">×</button>
+    </div>
+  </div>
+  <div id="app">
+    <aside class="nav-rail">
+      <div class="avatar-me" title="平">平</div>
+      <button class="nav-btn active" data-panel="chats" title="聊天">
+        <span class="nav-ico">聊</span>
+        <span class="nav-label">聊天</span>
+      </button>
+      <button class="nav-btn" data-panel="contacts" title="通讯录">
+        <span class="nav-ico">录</span>
+        <span class="nav-label">通讯录</span>
+      </button>
+      <button class="nav-btn" data-panel="settings" title="设置">
+        <span class="nav-ico">设</span>
+        <span class="nav-label">设置</span>
+      </button>
+    </aside>
+
+    <section class="session-pane" id="sessionPane">
+      <header class="session-header">
+        <h1>AI 群聊</h1>
+        <button id="btnNewGroup" class="icon-btn" title="新建群聊">＋</button>
+      </header>
+      <div id="sessionHero" class="session-hero" hidden>
+        <div class="hero-kicker">最近会话</div>
+        <div class="hero-title" id="heroTitle"></div>
+        <div class="hero-sub" id="heroSub"></div>
+        <button type="button" id="heroContinue">继续对话</button>
+      </div>
+      <div class="session-search">
+        <div class="search-wrap">
+          <span class="search-ico" aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="搜索" />
+        </div>
+      </div>
+      <ul id="sessionList" class="session-list"></ul>
+    </section>
+
+    <section class="contacts-pane" id="contactsPane" hidden>
+      <aside class="ct-col" id="contactsListPane">
+        <div class="ct-search">
+          <span class="ct-search-ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          </span>
+          <input type="search" id="contactsSearch" placeholder="搜索" autocomplete="off" aria-label="搜索通讯录"/>
+        </div>
+        <div class="ct-manage-wrap">
+          <button type="button" id="btnContactsManage" class="ct-manage-btn">
+            <span class="ct-manage-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span>通讯录管理</span>
+          </button>
+          <div id="contactsManageMenu" class="ct-menu" hidden>
+            <button type="button" id="btnNewAi" class="ct-menu-item">新建联系人</button>
+            <button type="button" id="btnNewGroupFromContacts" class="ct-menu-item">新建群聊</button>
+          </div>
+        </div>
+        <div class="ct-scroll" id="contactsScroll">
+          <div id="contactsList" class="contacts-list"></div>
+        </div>
+      </aside>
+      <section class="ct-detail" id="contactsDetail" aria-live="polite"></section>
+    </section>
+
+    <main class="chat-pane" id="chatPane">
+      <div class="chat-main" id="chatMain">
+        <header class="chat-header">
+          <div>
+            <h2 id="chatTitle">选择一个群聊</h2>
+            <p id="chatSub" class="muted">类似微信的 AI 群聊</p>
+          </div>
+          <div class="chat-header-actions">
+            <button type="button" id="btnOpenWindow" class="header-icon" title="在新窗口打开">新窗</button>
+            <button type="button" id="btnRules" class="header-rules" title="规则：所有 AI 都要遵守的几句话，你可以增删改、排序、停用">规则<span id="btnRulesBadge" class="rules-badge" hidden></span></button>
+            
+            <button type="button" id="btnMore" class="header-icon" title="聊天信息" hidden>⋯</button>
+          </div>
+        </header>
+        <button type="button" id="atPill" class="at-pill" hidden title="跳到 AI @你 的那条消息"></button>
+          <button type="button" id="libPill" class="at-pill" hidden title="去资料库确认待收入的资料"></button>
+          <button type="button" id="shelfPill" class="at-pill" hidden title="去书架确认 AI 建议的技能卡"></button>
+        <div id="messageList" class="message-list">
+          <div class="empty-hint" id="emptyHint">
+            <p>从左侧选择群聊，或点击「＋」新建</p>
+            <p class="muted">只有你是真人，其余成员都是 AI</p>
+          </div>
+        </div>
+        <button type="button" id="newMsgHint" class="new-msg-hint" hidden>有新消息，点此回到底部</button>
+        <footer class="composer" id="composer" hidden>
+          <div id="speakerBar" class="speaker-bar" hidden>
+            <span id="speakerBarLabel" class="speaker-bar-label">本轮谁说</span>
+            <div id="speakerAvatars" class="speaker-avatars"></div>
+          </div>
+          <div class="composer-toolbar">
+            <div class="tool-icons">
+              
+              <button type="button" id="btnLibrary" class="tool-icon" title="资料库">资料</button>
+              <button type="button" id="btnShelf" class="tool-icon" title="书架：按分类找资料、记忆和技能卡">书架</button>
+              
+              
+              <button type="button" id="btnAttach" class="tool-icon" title="文件" tabindex="0">📁</button>
+              
+              <button id="btnHistory" type="button" class="tool-icon" title="查找聊天记录">💬</button>
+              
+            </div>
+            <div class="composer-toolbar-end">
+              <button type="button" id="btnComposerMore" class="tool-icon" title="更多工具">⋯</button>
+              <span id="typingHint" class="muted"></span>
+              <button type="button" id="btnContextMeter" class="ctx-meter" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="上下文已用">
+                <svg class="ctx-meter-ring" viewBox="0 0 20 20" aria-hidden="true">
+                  <circle class="ctx-meter-track" cx="10" cy="10" r="7" fill="none"></circle>
+                  <circle class="ctx-meter-arc" cx="10" cy="10" r="7" fill="none"></circle>
+                </svg>
+                <span id="ctxMeterPct" class="ctx-meter-pct">0%</span>
+              </button>
+            </div>
+          </div>
+          <div id="contextMeterPop" class="ctx-meter-pop" hidden role="dialog" aria-labelledby="ctxMeterPopTitle"></div>
+          <div id="quietBar" class="quiet-bar" hidden>
+            <span id="quietBarText"></span>
+            <button type="button" id="quietBarClear" class="ghost-btn">解除</button>
+          </div>
+          <div id="quoteBar" class="quote-bar" hidden>
+            <button type="button" id="quoteBarMain" class="quote-bar-main" aria-label="查看引用的原消息">
+              <div id="quoteBarName" class="quote-bar-name"></div>
+              <div id="quoteBarText" class="quote-bar-text"></div>
+            </button>
+            <button type="button" id="quoteBarClose" class="quote-bar-close" title="取消引用" aria-label="取消引用">×</button>
+          </div>
+          <div id="captureStatus" class="capture-status" hidden></div>
+          <div id="pendingFiles" class="pending-files" hidden></div>
+          <div class="composer-box">
+            <textarea id="inputBox" rows="2" placeholder="输入消息…"></textarea>
+            <button type="button" id="btnStopTurn" class="stop-turn-btn" hidden title="只停止当前这个会话的回复，不影响其他会话">停止本会话</button><button id="btnSend" class="send-btn">发送</button>
+          </div>
+        </footer>
+      </div>
+
+      <aside class="group-panel" id="groupPanel" hidden>
+        <header class="group-panel-header">
+          <h3 id="groupPanelTitle">聊天信息</h3>
+          <button type="button" id="btnClosePanel" class="icon-btn" title="关闭">×</button>
+        </header>
+        <div class="group-panel-body">
+          <section class="gp-section">
+            <div class="gp-section-title">成员</div>
+            <div id="gpMembers" class="gp-members"></div>
+            <div class="gp-member-actions" id="gpMemberActions">
+              <button type="button" class="gp-dash-btn" id="btnAddMember" title="添加">
+                <span>＋</span><small>添加</small>
+              </button>
+              <button type="button" class="gp-dash-btn" id="btnRemoveMember" title="移出">
+                <span>－</span><small>移出</small>
+              </button>
+            </div>
+          </section>
+          <section class="gp-section">
+            <label class="gp-row-label">群聊名称</label>
+            <div class="gp-row">
+              <input id="gpNameInput" type="text" maxlength="40" />
+              <button type="button" class="ghost-btn" id="btnSaveGroupName">保存</button>
+            </div>
+          </section>
+          <section class="gp-section gp-links">
+            <button type="button" class="gp-link" id="btnOpenRulesGp">规则（所有 AI 都要遵守）</button>
+            <button type="button" class="gp-link" id="btnOpenBoardGp">看大家分工进度</button>
+            <button type="button" class="gp-link" id="btnProjectArchive">项目归档 / 重启</button>
+            <button type="button" class="gp-link" id="btnFindChat">查找聊天记录</button>
+            <button type="button" class="gp-link" id="btnClearChat">清空聊天记录</button>
+            <button type="button" class="gp-link danger" id="btnLeaveGroup">删除并退出</button>
+          </section>
+          <p class="hint" id="gpHint">点成员头像可发起私聊。</p>
+        </div>
+      </aside>
+    </main>
+
+    <section class="settings-pane st-page" id="settingsPane" hidden>
+      <aside class="st-nav" aria-label="设置分类">
+        <header class="session-header st-nav-head"><h1>设置</h1></header>
+        <nav class="st-nav-list" id="setNavList">
+          <button type="button" class="on" data-set-sec="keys"><i class="st-ico" style="--i:var(--ic-key)"></i>接口与模型</button>
+          <button type="button" data-set-sec="net"><i class="st-ico" style="--i:var(--ic-globe)"></i>联网与识图</button>
+          <button type="button" data-set-sec="perm"><i class="st-ico" style="--i:var(--ic-shield)"></i>AI 权限</button>
+          <button type="button" data-set-sec="chat"><i class="st-ico" style="--i:var(--ic-chat)"></i>群聊与规则</button>
+          <button type="button" data-set-sec="bg"><i class="st-ico" style="--i:var(--ic-tray)"></i>后台与窗口</button>
+          <button type="button" data-set-sec="data"><i class="st-ico" style="--i:var(--ic-db)"></i>数据与备份</button>
+        </nav>
+        <div class="st-nav-foot">数据和密钥只保存在本机。<br>带「保存」的项改完点底部「保存」才生效；开关类权限改了立即生效。</div>
+      </aside>
+      <div class="st-main">
+        <div class="st-scroll" id="settingsScroll"><div class="st-inner">
+
+        <section class="st-sec" data-set-sec="keys">
+          <div class="st-title"><h2>接口与模型</h2><p>大家默认用的大模型接口。密钥只存在这台电脑的配置里，这里只显示「已配置 / 未配置」，不显示内容。</p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-cpu)"></i></span><div><h3>默认接口（DeepSeek）</h3><p>预设角色、以及没单独填密钥的自定义角色，都用这一套</p></div><div class="st-right"><button type="button" id="btnOpenKeyHelp" class="st-btn sm"><i class="st-ico xs" style="--i:var(--ic-ext)"></i>如何获取密钥</button></div></div>
+            <div class="st-row"><div class="st-lbl">默认 API Key<small>预设角色和没填专属密钥的成员共用</small></div><div class="st-ctl">
+              <div class="st-key" data-key="api" data-clear-box="cfgApiKeyClear">
+                <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button><button type="button" class="st-btn sm danger" data-key-clear><i class="st-ico xs" style="--i:var(--ic-trash)"></i>清除</button></div>
+                <div class="st-field st-key-input" hidden><input id="cfgApiKey" class="st-input st-mono" type="password" placeholder="粘贴新的密钥 sk-…" autocomplete="off" spellcheck="false" /><button type="button" class="st-btn sm" data-key-cancel>不换了</button></div>
+                <input type="checkbox" id="cfgApiKeyClear" hidden />
+              </div>
+              <span class="st-help">要换密钥：点「更换」粘贴新的，点底部「保存」后生效。也可以在成员个人主页给某个角色单独填 API。</span>
+            </div></div>
+            <div class="st-row"><div class="st-lbl">接口地址<small>Base URL</small></div><div class="st-ctl"><input id="cfgBaseURL" class="st-input" type="text" placeholder="https://api.deepseek.com" spellcheck="false" /></div></div>
+            <div class="st-row"><div class="st-lbl">默认模型</div><div class="st-ctl"><input id="cfgModel" class="st-input" type="text" placeholder="deepseek-chat" spellcheck="false" /><span class="st-help">每个成员可以在自己的个人主页换模型。</span></div></div>
+            <p id="cfgStatus" class="status st-status"></p>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-image)"></i></span><div><h3>全局豆包（火山方舟）</h3><p>生图（火山方舟 Seedream）用；各成员可共用</p></div></div>
+            <div class="st-row"><div class="st-lbl">豆包 API Key<small>和 DeepSeek 不是同一个密钥</small></div><div class="st-ctl">
+              <div class="st-key" data-key="ark" data-clear-box="cfgArkClear">
+                <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button><button type="button" class="st-btn sm danger" data-key-clear><i class="st-ico xs" style="--i:var(--ic-trash)"></i>清除</button></div>
+                <div class="st-field st-key-input" hidden><input id="cfgArkKey" class="st-input st-mono" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴自己的火山方舟 API Key"/><button type="button" class="st-btn sm" data-key-cancel>不换了</button></div>
+                <input type="checkbox" id="cfgArkClear" hidden />
+              </div>
+              <span class="st-help" id="cfgArkHint">豆包与DeepSeek不是同一密钥。清除要再确认一次，并点「保存」才生效。</span>
+            </div></div>
+            <div class="st-row"><div class="st-lbl">默认文生图型号</div><div class="st-ctl"><input id="cfgImageModel" class="st-input st-mono" type="text" placeholder="doubao-seedream-5-5-261028" spellcheck="false" maxlength="200" /><span class="st-help">任意成员需要画图时可调用，复用上方火山方舟密钥。仍须先在批准卡点「同意生成」才会花钱。成员个人主页可单独覆盖。改完点底部「保存」。</span></div></div>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-cpu)"></i></span><div><h3>Grok（xAI）</h3><p>OpenAI 兼容接口，用于 A01 等成员的对话与原生 tools 联网</p></div></div>
+            <div class="st-row"><div class="st-lbl">xAI API Key<small>和 DeepSeek、豆包不是同一个密钥</small></div><div class="st-ctl">
+              <div class="st-key" data-key="xai" data-clear-box="cfgXaiClear">
+                <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button><button type="button" class="st-btn sm danger" data-key-clear><i class="st-ico xs" style="--i:var(--ic-trash)"></i>清除</button></div>
+                <div class="st-field st-key-input" hidden><input id="cfgXaiKey" class="st-input st-mono" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 xAI API Key"/><button type="button" class="st-btn sm" data-key-cancel>不换了</button></div>
+                <input type="checkbox" id="cfgXaiClear" hidden />
+              </div>
+              <span class="st-help">接口地址固定为 https://api.x.ai/v1。只显示「已配置 / 未配置」，不显示密钥内容。清除要再确认一次，并点「保存」才生效。退出应用时如果没改这项，不会覆盖已保存的 xAI 密钥。</span>
+            </div></div>
+          </div>
+        </section>
+
+        <section class="st-sec" data-set-sec="net" hidden>
+          <div class="st-title"><h2>联网与识图</h2><p>查资料、看图片和视频用的设置。搜索词会发给搜索源；文件不会自动上传到搜索引擎。改完点底部「保存」。</p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-globe)"></i></span><div><h3>联网查资料</h3><p>资料在聊天气泡里使用，遇验证码不绕过</p></div></div>
+            <label class="st-toggle"><input type="checkbox" class="st-sw" id="cfgNetworkEnabled" checked/><span class="t"><b>允许程序联网查资料</b><span>资料在聊天气泡里使用。搜索词会发给搜索源，文件不会自动上传到搜索引擎；文件相关片段会发给当前对话模型。遇验证码不绕过。</span></span></label>
+            <div class="st-row"><div class="st-lbl">搜索源</div><div class="st-ctl"><select id="cfgSearchProvider" class="st-input"><option value="auto">自动：搜狗，失败换DuckDuckGo（免密钥）</option><option value="sogou">搜狗优先</option><option value="ddg">DuckDuckGo优先</option><option value="tavily">Tavily API</option><option value="bocha">博查 API</option></select></div></div>
+            <div class="st-row"><div class="st-lbl">搜索 API 密钥<small>可不填；用 Tavily / 博查时才需要</small></div><div class="st-ctl">
+              <div class="st-key" data-key="search" data-clear-box="cfgSearchKeyClear">
+                <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button><button type="button" class="st-btn sm danger" data-key-clear><i class="st-ico xs" style="--i:var(--ic-trash)"></i>清除</button></div>
+                <div class="st-field st-key-input" hidden><input id="cfgSearchKey" class="st-input st-mono" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴搜索 API 密钥"/><button type="button" class="st-btn sm" data-key-cancel>不换了</button></div>
+                <input type="checkbox" id="cfgSearchKeyClear" hidden />
+              </div>
+            </div></div>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-eye)"></i></span><div><h3>识图接口</h3><p>不填识图密钥时：图片只做离线中英 OCR，视频只记录元信息</p></div></div>
+            <label class="st-toggle"><input type="checkbox" class="st-sw" id="cfgVisionEnabled"/><span class="t"><b>启用识图接口</b><span>会把图片 / 少量视频帧发给此接口；图片/视频只在发送或点分析时上传，视频默认仅发带时间点的关键帧。</span></span></label>
+            <div class="st-row"><div class="st-lbl">识图接口地址</div><div class="st-ctl"><input id="cfgVisionBase" class="st-input" type="url" placeholder="https://ark.cn-beijing.volces.com/api/v3" spellcheck="false"/></div></div>
+            <div class="st-row"><div class="st-lbl">识图模型名</div><div class="st-ctl"><input id="cfgVisionModel" class="st-input" placeholder="doubao-seed-evolving" spellcheck="false"/></div></div>
+            <div class="st-row"><div class="st-lbl">识图密钥<small>留空沿用，默认复用执行官豆包</small></div><div class="st-ctl">
+              <div class="st-key" data-key="vision">
+                <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button></div>
+                <div class="st-field st-key-input" hidden><input id="cfgVisionKey" class="st-input st-mono" type="password" autocomplete="off" spellcheck="false" placeholder="可不填，自动复用执行官豆包"/><button type="button" class="st-btn sm" data-key-cancel>不换了</button></div>
+              </div>
+              <span class="st-help">音轨可用本机whisper离线转写，可能识错，请校对。</span>
+            </div></div>
+            <p class="st-note">不填识图密钥：图片只做离线中英OCR，视频只记录元信息，不会装懂画面。程序文件绝不运行。单文件250MB；正文抽取最多32MB文件、180万字，PDF首120页/Excel前3万行，完整原文件本地保留。</p>
+          </div>
+        </section>
+
+        <section class="st-sec" data-set-sec="perm" hidden>
+          <div class="st-title"><h2>AI 权限</h2><p>AI 能自主做哪些事。默认只开低风险的；改动立即生效，不用点保存。<b class="st-now">这一页的开关改了立即生效，不用点保存。</b></p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-user)"></i></span><div><h3>AI 改名 / 换头像</h3><p>职责不变；每人每天各一次，你要求时不限</p></div></div>
+            <label class="st-toggle"><input type="checkbox" class="st-sw" id="cfgAiSelfEdit" checked/><span class="t"><b>允许 AI 自己改名、换头像</b><span>职责不变；每人每天各一次，你要求时不限。</span></span></label>
+          </div>
+        </section>
+
+        <section class="st-sec" data-set-sec="chat" hidden>
+          <div class="st-title"><h2>群聊与规则</h2><p>群里讨论的方式、所有 AI 要守的规则。<b class="st-now">这一页改了立即生效，不用点保存。</b></p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-chat)"></i></span><div><h3>群里讨论</h3><p>默认由当前接任务的一名 AI 完整执行，不会仅因为“拿主意”就自动开多轮讨论</p></div></div>
+            <div class="st-row"><div class="st-lbl">多轮讨论上限<small>仅在实际进入讨论编排时生效</small></div><div class="st-ctl"><input id="cfgDiscussRounds" class="st-input st-num" type="number" min="1" max="50" step="1" value="50" /><span class="st-help">平时默认一名执行者把事情做完，不会每条消息都聊满这些轮数。只有你明确要求多轮讨论、并且程序真正进入讨论编排时，才最多进行这么多轮（1～50）。谈拢、你插话，或连续两轮没有实质进展会提前结束。这不是“保证会讨论 50 轮”。</span></div></div>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-rules)"></i></span><div><h3>规则</h3><p>所有 AI 每次说话前都会先看这几条规则。只有你能改，AI 只能提议。</p></div><div class="st-right"><button type="button" id="btnOpenRules" class="st-btn sm">查看 / 修改规则</button></div></div>
+            <div class="st-pad"></div>
+          </div>
+        </section>
+
+        <section class="st-sec" data-set-sec="bg" hidden>
+          <div class="st-title"><h2>后台与窗口</h2><p>关窗口以后程序要不要接着跑、开机要不要自己启动。改完点底部「保存」。</p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-tray)"></i></span><div><h3>后台运行</h3><p>关窗口后程序仍可在后台运行</p></div></div>
+            <label class="st-toggle"><input type="checkbox" class="st-sw" id="cfgCloseToTray" checked/><span class="t"><b>关窗口后缩到托盘继续运行</b><span>关掉窗口时程序缩到右下角托盘继续运行；在托盘里点「退出」才会真正停止。关掉这项，关窗口就直接退出。</span></span></label>
+            <label class="st-toggle"><input type="checkbox" class="st-sw" id="cfgAutoStart"/><span class="t"><b>开机自启动（本机）</b><span>开机后在后台自动启动，不弹窗口；需要系统允许。</span></span></label>
+            <p class="st-note">电脑休眠/关机后程序暂停，重开即恢复。</p>
+          </div>
+        </section>
+
+        <section class="st-sec" data-set-sec="data" hidden>
+          <div class="st-title"><h2>数据与备份</h2><p>导出、导入和换电脑。这里的按钮点了马上执行，不用点保存。</p></div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-db)"></i></span><div><h3>全部数据</h3><p>聊天、记忆和设置（不含密钥）</p></div><div class="st-right st-btns"><button id="btnExportAll" type="button" class="st-btn sm"><i class="st-ico xs" style="--i:var(--ic-download)"></i>导出全部数据</button><button id="btnImportAll" type="button" class="st-btn sm"><i class="st-ico xs" style="--i:var(--ic-upload)"></i>导入备份</button></div></div>
+            <div class="st-callout info"><i class="st-ico xs" style="--i:var(--ic-alert)"></i><span>导出会生成一个 JSON 文件，含聊天、记忆和设置（不含密钥，换机后需重新填写）；资料库和录屏档案需另外复制。换电脑时在新机器上点「导入备份」即可。</span></div>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-book)"></i></span><div><h3>资料库</h3><p>文件和全文，可能比较占地方</p></div><div class="st-right st-btns"><button id="btnOpenLibrary" type="button" class="st-btn sm">资料库</button><button id="btnExportLibrary" type="button" class="st-btn sm">导出资料库</button><button id="btnImportLibrary" type="button" class="st-btn sm">导入资料库</button></div></div>
+            <p class="st-note">资料库（文件和全文）请用「导出资料库」，可能比较占地方，这个压缩包不含聊天密钥。</p>
+          </div>
+          <p class="st-transfer" id="transferStatus" role="status"></p>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-info)"></i></span><div><h3>配置位置</h3><p>密钥和接口配置存在这个文件里（只在本机）</p></div></div>
+            <p class="st-note st-path path-hint" id="cfgPathHint"></p>
+          </div>
+        </section>
+
+        </div></div>
+        <div class="st-save-bar" id="setSaveBar">
+          <span class="st-msg"><span class="st-dot"></span><span id="setDirtyText">没有未保存的修改</span></span>
+          <span class="st-sp"></span>
+          <button type="button" class="st-btn" id="btnRevertCfg" disabled>撤销修改</button>
+          <button type="button" id="btnSaveCfg" class="st-btn primary" disabled><i class="st-ico xs" style="--i:var(--ic-check)"></i>保存</button>
+        </div>
+        <div class="st-confirm" id="setConfirm" role="dialog" aria-modal="false" hidden>
+          <b id="setConfirmTitle"></b><p id="setConfirmBody"></p>
+          <div class="st-acts"><button type="button" class="st-btn sm" id="setConfirmCancel">取消</button><button type="button" class="st-btn sm danger-solid" id="setConfirmOk">清除密钥</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="newGroupDialog">
+    <form method="dialog" id="newGroupForm">
+      <h3>新建群聊</h3>
+      <label>群名称</label>
+      <input id="ngName" type="text" required maxlength="40" placeholder="例如：门店数据整理" />
+      <label>选择 AI 成员（至少选 2 个）</label>
+      <div id="ngMembers" class="member-checks"></div>
+      <div class="dialog-actions">
+        <button type="button" class="ghost-btn" id="ngCancel">取消</button>
+        <button type="submit" class="primary-btn">创建</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="newAiDialog">
+    <form method="dialog" id="newAiForm">
+      <h3>新建 AI 成员</h3>
+      <label>名称</label>
+      <input id="aiName" type="text" maxlength="20" placeholder="留空则按 001、002… 自动编号" />
+      <label>头像字（1～3 字）</label>
+      <input id="aiShort" type="text" maxlength="3" placeholder="编号或头像字" />
+      <label>人设 / 系统提示</label>
+      <textarea id="aiSystem" rows="4" placeholder="可留空。不填则使用中性说明，不预设岗位"></textarea>
+      <label>职责（一句话，可选；建好后 AI 自己改不了）</label>
+      <input id="aiDuty" type="text" maxlength="60" placeholder="例如：盯门店日报，提醒异常" />
+      <input id="aiApiKey" type="hidden"/><input id="aiBaseURL" type="hidden"/><input id="aiModel" type="hidden"/>
+      <p class="hint">创建后进入同一个个人主页，设置备注、模型和专属密钥；职责创建后固定。</p>
+      <div class="dialog-actions">
+        <button type="button" class="ghost-btn" id="aiCancel">取消</button>
+        <button type="submit" class="primary-btn">创建角色</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pickMembersDialog">
+    <form method="dialog" id="pickMembersForm">
+      <h3 id="pickMembersTitle">添加成员</h3>
+      <div id="pickMembersList" class="member-checks"></div>
+      <div class="dialog-actions">
+        <button type="button" class="ghost-btn" id="pickMembersCancel">取消</button>
+        <button type="submit" class="primary-btn" id="pickMembersOk">确定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="findChatDialog">
+    <div class="members-body">
+      <h3>查找聊天记录</h3>
+      <input id="findChatInput" type="search" placeholder="输入关键字" />
+      <ul id="findChatResults" class="find-results"></ul>
+      <button class="ghost-btn" id="findChatClose">关闭</button>
+    </div>
+  </dialog>
+
+  <dialog id="aiHomeDialog" class="ai-home-dialog"><div class="home-body">
+    <header class="home-header"><span id="homeAvatar" class="home-avatar"></span><div><h2 id="homeTitle">AI个人主页</h2><small id="homeModelInfo"></small></div><button type="button" id="homeClose" class="icon-btn">×</button></header>
+    <div class="home-grid"><label>名字<input id="homeName" maxlength="20"/></label><label>备注名（优先显示）<input id="homeRemark" maxlength="20" placeholder="例如：我的数据搭档"/></label><label>头像字<input id="homeAvatarText" maxlength="3"/></label><label>头像颜色<input id="homeAvatarColor" type="color"/></label></div>
+    <h4>岗位（可选，由你或 TA 以后自己写）</h4><div class="home-grid"><label>头衔<input id="homeRoleTitle" maxlength="20" placeholder="可留空，不预设职务"/></label><label>部门<input id="homeRoleDept" maxlength="30" placeholder="可留空"/></label></div><p class="hint" id="homeRoleInfo"></p>
+    <h4>职责 / 身份卡（侧重点，不是限制）</h4><textarea id="homeDuty" rows="2" maxlength="200" placeholder="这是默认分工的侧重点，遇到能帮的事也可以伸手"></textarea><p class="hint">你可以直接改；AI 不能自己改，只能提议，你同意后才生效。改名或换模型不会自动改职责。</p>
+    <h4>改名 / 换头像记录（可撤销）</h4><div id="homeEditLog" class="edit-log"></div>
+    <label>自我介绍（与记忆本共用）<textarea id="homeIntro" rows="2" maxlength="500"></textarea></label><label>补充人设 / 说话风格（职责仍是侧重点）<textarea id="homeStyle" rows="2" maxlength="1000"></textarea></label>
+    <h4>这个AI用哪个大模型</h4><label>提供方<select id="homeProvider"><option value="deepseek">DeepSeek（默认）</option><option value="ark">豆包 / 火山方舟</option><option value="openai">OpenAI（GPT）</option><option value="xai">Grok（xAI）</option><option value="custom">自定义 OpenAI兼容</option></select></label>
+    <label>模型ID / 接入点ID<input id="homeModel" maxlength="200"/></label><label>Base URL<input id="homeBase" placeholder="https://.../v1"/></label>
+    <label>画图模型（文生图，可选；留空则用设置里的全局默认）<input id="homeImageModel" maxlength="200" placeholder="默认 doubao-seedream-5-5-261028"/></label><label>画图接口地址（留空=火山方舟，用全局豆包密钥）<input id="homeImageBase" placeholder="https://ark.cn-beijing.volces.com/api/v3"/></label>
+    <label>专属API Key（留空保留或用此提供方全局密钥）<input id="homeKey" type="password" autocomplete="off"/></label><label><input id="homeClearKey" type="checkbox"/>清除此成员的专属密钥</label>
+    <p class="hint">密钥只保存在本机config，不写聊天或记忆，不会把DeepSeek密钥借给豆包/自定义接口。HTTP自定义接口不加密，建议HTTPS。豆包ID需从自己的方舟控制台复制；没有key就先保留未配置。</p>
+    <div class="settings-actions"><button type="button" id="homeSave" class="primary-btn">保存档案</button><button type="button" id="homeTest" class="ghost-btn">测试连接</button><button type="button" id="homeDm" class="ghost-btn">发消息（私聊）</button><button type="button" id="homeMemory" class="ghost-btn">记忆本</button><button type="button" id="homeDelete" class="ghost-btn">从通讯录删除</button></div><p id="homeStatus" class="status" aria-live="polite"></p>
+  </div></dialog>
+
+  <dialog id="memoryDialog" class="memory-dialog">
+    <div class="mb-body">
+      <header class="mb-header">
+        <div id="mbHead" class="mb-head"></div>
+        <button type="button" id="mbClose" class="icon-btn" title="关闭">×</button>
+      </header>
+      <section class="mb-section">
+        <div class="mb-section-title">身份卡</div>
+        <div class="mb-field-label">职责（侧重点；平可在个人主页修改，AI 只能提议）</div>
+        <div id="mbDuty" class="mb-duty"></div>
+        <div class="mb-field-label">我是谁（TA 自己的一段话，每次说话都会带上）</div>
+        <textarea id="mbIntro" rows="3" maxlength="300" placeholder="可以留空，也可以点「让 TA 自己写」"></textarea>
+        <div class="mb-row">
+          <span id="mbIntroStatus" class="hint"></span>
+          <span class="mb-spacer"></span>
+          <button type="button" class="ghost-btn" id="mbIntroAsk">让 TA 自己写</button>
+          <button type="button" class="primary-btn" id="mbIntroSave">保存</button>
+        </div>
+      </section>
+      <section class="mb-section">
+        <div class="mb-row">
+          <div class="mb-section-title">记忆</div>
+          <span class="mb-spacer"></span>
+          <span id="mbCount" class="hint"></span>
+          <button type="button" class="ghost-btn" id="mbBeliefs" title="看法（我相信什么）：现在的说法、以前的说法、什么时候为什么改的">看法</button>
+        </div>
+        <div id="mbTabs" class="mb-tabs">
+          <button type="button" class="mb-tab active" data-tab="session">本会话</button>
+          <button type="button" class="mb-tab" data-tab="all">该 AI 全部</button>
+          <button type="button" class="mb-tab" data-tab="global">全局</button>
+          <button type="button" class="mb-tab" data-tab="archived">已归档</button>
+          <button type="button" class="mb-tab" data-tab="diary">日记</button>
+          <button type="button" class="mb-tab" data-tab="impressions">长期印象</button>
+        </div>
+        <div class="mb-add">
+          <input id="mbAddText" type="text" maxlength="80" placeholder="手动添加一条，例如：平不吃香菜" />
+          <select id="mbAddSource" title="来源"></select>
+          <select id="mbAddScope" title="范围"></select>
+          <select id="mbAddType" title="类型"></select>
+          <button type="button" class="primary-btn" id="mbAddBtn">添加</button>
+        </div>
+        <p id="mbAddStatus" class="hint"></p>
+        <div class="mb-row"><button type="button" class="ghost-btn" id="mbSelectAll">全选</button><button type="button" class="ghost-btn" id="mbBatch_archive">归档选中</button><button type="button" class="ghost-btn" id="mbBatch_restore">恢复选中</button><button type="button" class="ghost-btn danger" id="mbBatch_delete">删除选中</button><button type="button" class="ghost-btn" id="mbProjectArchive">项目归档本</button></div>
+        <div id="mbCandidates" class="mb-candidates" hidden></div>
+        <ul id="mbList" class="mb-list"></ul>
+      </section>
+      <div class="mb-footer">
+        <button type="button" class="ghost-btn" id="mbOpenDm">发消息（私聊）</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="rulesDialog" class="rules-dialog">
+    <div class="rules-body">
+      <header class="mb-header">
+        <div class="mb-head"><strong>规则</strong> <span id="rulesCount" class="hint"></span></div>
+        <button type="button" id="rulesClose" class="icon-btn" title="关闭">×</button>
+      </header>
+      <p class="hint">这是所有 AI 都必须遵守的几句话，最多 10 条。每次 AI 说话，程序都会自动把它放在最前面。AI 自己改不了，只能在群里提议，你点「同意」才算数。标「程序把关」的，程序还会自己检查，AI 说错了会在下面加一行灰字提醒。</p>
+      <p class="hint">点文字或「改」直接修改（回车保存、Esc 取消）；拖动左边的 ⋮⋮ 或点 ↑↓ 调顺序；取消「启用」可暂时停用一条。改完下一句话起生效。</p>
+      <ul id="rulesList" class="rules-list"></ul>
+      <p id="rulesWarn" class="hint warn"></p>
+      <div class="mb-add">
+        <input id="rulesAddText" type="text" maxlength="200" placeholder="加一条，例如：回答里不用英文缩写" />
+        <span id="rulesAddLen" class="rule-len hint"></span>
+        <button type="button" class="primary-btn" id="rulesAddBtn">添加</button>
+      </div>
+      <div id="rulesPending" class="rules-pending"></div>
+      <p id="rulesStatus" class="hint"></p>
+      <div class="mb-footer">
+        <button type="button" class="ghost-btn" id="rulesReset">恢复默认</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="archiveDialog" class="rules-dialog">
+    <div class="rules-body"><header class="mb-header"><strong>项目归档与重启</strong><button type="button" class="icon-btn" id="archiveClose">×</button></header>
+    <p class="hint">把当前会话截至现在的原文和相关记忆归档。普通聊天只在你问到项目名时取简短状态卡；完整历史保存在本地，重启才调回细节。生成摘要后会自动抽查，不用你审批。</p>
+    <label>项目名</label><input id="archiveName" maxlength="30" placeholder="例如：何典"/>
+    <label>状态</label><select id="archiveStatus"><option>已搁置</option><option>已完成</option></select>
+    <button type="button" class="primary-btn" id="archiveCreate">归档当前会话</button>
+    <ul id="projectArchiveList" class="mb-list"></ul><pre id="archiveHistory" hidden style="white-space:pre-wrap;max-height:45vh;overflow:auto"></pre></div>
+  </dialog>
+
+
+  <dialog id="libraryDialog" class="memory-dialog">
+    <div class="mb-body">
+      <header class="mb-header">
+        <div class="mb-head"><strong>资料库</strong> <span id="libSizeHint" class="hint"></span></div>
+        <button type="button" id="libClose" class="icon-btn" title="关闭">×</button>
+      </header>
+      <p class="hint">全文只保存在这台电脑。提问需要时，程序只取出相关几段；回答下的「来源」只列真正用到的。AI 建议收入的条目要你点确认才会保存。</p>
+      <div class="mb-add">
+        <input id="libSearch" type="text" placeholder="搜索标题或摘要" />
+        <button type="button" class="ghost-btn" id="libOpenShelf" title="按分类浏览：资料、记忆、技能卡">打开书架</button>
+      </div>
+      <div class="mb-row">
+        <label>收入范围 <select id="libScope"><option value="shared">共享</option><option value="group">本群</option><option value="ai">某AI专用</option><option value="private">私密</option></select></label>
+        <span id="libOwnerRow" hidden><label>给谁 <select id="libOwner"></select></label></span>
+        <button type="button" class="primary-btn" id="libAddFiles">添加文件</button>
+        <button type="button" class="ghost-btn" id="libFromChat">从本会话收入</button>
+      </div>
+      <div class="mb-add">
+        <input id="libUrlTitle" type="text" placeholder="网页标题（可空）" />
+        <input id="libUrl" type="url" placeholder="https:// 网页地址（先记为书签）" />
+        <button type="button" class="ghost-btn" id="libAddUrl">记下网址</button>
+      </div>
+      <p id="libStatus" class="hint" role="status"></p>
+      <div id="libPending" hidden></div>
+      <ul id="libList" class="mb-list"></ul>
+      <div class="mb-footer">
+        <button type="button" class="ghost-btn" id="libExport">导出资料库</button>
+        <button type="button" class="ghost-btn" id="libImport">导入资料库</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="boardDialog" class="memory-dialog">
+    <div class="mb-wrap">
+      <div class="mb-head"><strong>这件事做到哪了</strong></div>
+      <button type="button" id="boardClose" class="icon-btn" title="关闭">×</button>
+      <p id="boardStatus" class="hint" role="status">这是后台记的分工，点开才看。做成与否看有没有交出东西。</p>
+      <div id="boardList"></div>
+    </div>
+  </dialog>
+  <script src="quote.js"></script>
+  <script src="reply-fold.js"></script>
+  
+  
+  <script src="memory.js"></script>
+  
+  <script src="rules.js"></script>
+  <script src="../shared/privacy.js"></script>
+  <script src="../shared/archive.js"></script>
+  
+  <script src="../shared/library-kit.js"></script>
+  <script src="../shared/shelf-kit.js"></script>
+  
+  
+  <script src="ask-ui.js"></script>
+  <script src="evidence.js"></script><script src="../shared/text-page.js"></script>
+  
+  <script src="../shared/member-seed-kit.js"></script>
+  
+  <script src="grok-butler-prompt.js"></script>
+<script src="butler-kit.js"></script>
+  <script src="prompt-intent.js"></script>
+  <script src="identity-kit.js"></script>
+  <script src="people.js"></script>
+  
+  <script src="people-ui.js"></script>
+  <div id="sessionContextMenu" class="session-context-menu" role="menu" hidden><button type="button" role="menuitem">删除聊天</button></div>
+  <dialog id="deleteSessionDialog" class="delete-session-dialog" aria-labelledby="deleteSessionTitle"><h3 id="deleteSessionTitle">删除聊天</h3><p id="deleteSessionText"></p><div class="settings-actions"><button type="button" id="deleteSessionCancel" class="ghost-btn">取消</button><button type="button" id="deleteSessionConfirm" class="danger-delete">确认删除</button></div></dialog>
+  <script src="sessions.js"></script>
+  
+  <script src="clock.js"></script><script src="library-ui.js"></script><script src="shelf-ui.js"></script>
+  <script src="composer-kit.js"></script><script src="../shared/deliver-kit.js"></script><script src="work-guide.js"></script><script src="on-demand-kit.js"></script><script src="context-meter.js"></script><script src="contacts-ui.js"></script><script src="legacy-stubs.js"></script><script src="window-chrome.js"></script>
+  <script src="core/aigc.js"></script>
+  <script src="core/readonly.js"></script>
+  <script src="core/core-data.js"></script>
+  <script src="features/rest1.js"></script>
+  <script src="features/rest1b.js"></script>
+  <script src="features/rest2.js"></script>
+  <script src="features/legacy-bridge.js"></script>
+
+  <script src="features/sessions.js"></script>
+  <script src="features/messages.js"></script>
+  <script src="features/composer.js"></script>
+  <script src="features/members.js"></script>
+  <script src="features/settings.js"></script>
+  <script src="features/media.js"></script>
+  <script src="features/memory.js"></script>
+  <script src="features/events.js"></script>
+  <script src="features/rules.js"></script>
+  <script src="features/butler.js"></script>
+  <script src="features/diary.js"></script>
+  <script src="features/memory-actions.js"></script>
+  <script src="features/groups.js"></script>
+  <script src="features/inbox.js"></script>
+  <script src="features/misc1.js"></script>
+  <script src="features/misc2.js"></script>
+  <script src="features/reply-finalize.js"></script>
+  <script src="features/reply-core.js"></script>
+  <script src="media-kit.js"></script>
+<script src="app.js"></script>
+  
+  <script src="ui-skin.js"></script>
+  <script src="settings-ui.js"></script>
+</body>
+</html>

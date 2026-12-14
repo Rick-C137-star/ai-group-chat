@@ -1,0 +1,1 @@
+window.AIGC = window.AIGC || { state: null, features: {}, bus: (function(){const m={};return{on(k,f){(m[k]=m[k]||[]).push(f)},off(k,f){m[k]=(m[k]||[]).filter(x=>x!==f)},emit(k,p){(m[k]||[]).forEach(f=>{try{f(p)}catch(e){console.error(e)}})}}})() };

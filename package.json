@@ -1,0 +1,96 @@
+{
+  "name": "ai-group-chat-desktop",
+  "version": "1.1.0",
+  "description": "AI 群聊 - 类似 LINE/微信的聊天软件，成员是 AI",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node tests/smoke/launch.js",
+    "smoke": "node tests/smoke/launch.js",
+    "lint": "eslint src/main tests/unit scripts --max-warnings=0 --no-error-on-unmatched-pattern",
+    "format:check": "prettier --check \"tests/unit/**/*.js\" \"scripts/**/*.js\" \"src/shared/**/*.js\" --no-error-on-unmatched-pattern",
+    "test:unit": "vitest run",
+    "ci:check": "node scripts/ci-check.js",
+    "verify": "npm run lint && npm run format:check && npm run test:unit && npm run smoke && npm run smoke:interact",
+    "check:vendor": "node scripts/check-vendor.js",
+    "package:win": "npm run check:vendor && electron-builder --win nsis",
+    "build": "electron-builder --win nsis",
+    "smoke:interact": "node tests/smoke/interact.js"
+  },
+  "author": "平",
+  "license": "GPL-3.0",
+  "devDependencies": {
+    "electron": "45.7.0",
+    "eslint": "^9.0.0",
+    "@eslint/js": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0",
+    "vitest": "^3.0.0",
+    "ws": "^8.0.0",
+    "yaml": "^2.0.0",
+    "electron-builder": "26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.7.0": true,
+    "tesseract.js@7.0.0": true,
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "dependencies": {
+    "cheerio": "1.0.0",
+    "exceljs": "4.4.0",
+    "image-size": "1.2.1",
+    "mammoth": "1.11.0",
+    "pdf-parse": "2.4.5",
+    "tesseract.js": "7.0.0",
+    "undici": "6.29.1",
+    "unzipper": "0.12.3",
+    "docx": "9.5.1",
+    "pdfkit": "0.17.2"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "build": {
+    "appId": "com.aigroupchat.desktop",
+    "productName": "AI群聊",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "assets/ocr/**/*",
+      "vendor/ffmpeg/**/*",
+      "!src/**/*.bak-*",
+      "!src/**/*.before-*"
+    ],
+    "asarUnpack": [
+      "vendor/ffmpeg/**/*",
+      "assets/ocr/**/*"
+    ],
+    "afterPack": "./scripts/after-pack.js",
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "AI群聊-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    }
+  }
+}

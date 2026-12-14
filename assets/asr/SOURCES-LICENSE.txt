@@ -1,0 +1,3 @@
+whisper.cpp v1.8.4 官方Windows CPU release，MIT；https://github.com/ggml-org/whisper.cpp/releases/tag/v1.8.4
+模型多语言base-q5_1（约57MiB）：https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
+仅本机离线识别，可能识错，发送前校对。

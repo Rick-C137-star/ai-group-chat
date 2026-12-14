@@ -1,0 +1,13 @@
+﻿node_modules/
+userData/
+backup/
+dist/
+legacy/
+vendor/
+_dev_*/
+_dev_tmp/
+_只读基线/
+butler-audit/
+docs/ui/mockups/
+tests/fixtures/
+*.min.*

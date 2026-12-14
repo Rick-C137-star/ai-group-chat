@@ -1,0 +1,10 @@
+﻿const fs = require('fs');
+const path = require('path');
+const YAML = require('yaml');
+const p = path.join(__dirname, '..', '.github', 'workflows', 'ci.yml');
+const text = fs.readFileSync(p, 'utf8');
+const doc = YAML.parse(text);
+if (!doc || !doc.jobs || !Object.keys(doc.jobs).length) throw new Error('CI 缺少 jobs');
+if (!text.includes('ELECTRON_SKIP_BINARY_DOWNLOAD')) throw new Error('CI 缺少 ELECTRON_SKIP_BINARY_DOWNLOAD');
+if (!text.includes('node-version-file')) throw new Error('CI 未固定 Node 版本');
+console.log('ci ok, jobs:', Object.keys(doc.jobs).join(','));

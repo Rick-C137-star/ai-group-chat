@@ -1,0 +1,170 @@
+{
+  "groups": [
+    {
+      "id": "test_dm_0",
+      "name": "测试会话一",
+      "color": "#E50914",
+      "memberIds": [
+        "A01"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029914,
+      "updatedAt": 1797146029914,
+      "messages": [
+        {
+          "id": "m0",
+          "role": "user",
+          "content": "测试消息 0",
+          "ts": 1797146029914
+        }
+      ]
+    },
+    {
+      "id": "test_dm_1",
+      "name": "测试会话二",
+      "color": "#7C5CFF",
+      "memberIds": [
+        "A02"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029915,
+      "updatedAt": 1797146029915,
+      "messages": [
+        {
+          "id": "m1",
+          "role": "user",
+          "content": "测试消息 1",
+          "ts": 1797146029915
+        }
+      ]
+    },
+    {
+      "id": "test_dm_2",
+      "name": "测试会话三",
+      "color": "#2DBE7A",
+      "memberIds": [
+        "A03"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029916,
+      "updatedAt": 1797146029916,
+      "messages": [
+        {
+          "id": "m2",
+          "role": "user",
+          "content": "测试消息 2",
+          "ts": 1797146029916
+        }
+      ]
+    },
+    {
+      "id": "test_dm_3",
+      "name": "测试会话四",
+      "color": "#E6A23C",
+      "memberIds": [
+        "A04"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029917,
+      "updatedAt": 1797146029917,
+      "messages": [
+        {
+          "id": "m3",
+          "role": "user",
+          "content": "测试消息 3",
+          "ts": 1797146029917
+        }
+      ]
+    },
+    {
+      "id": "test_dm_4",
+      "name": "测试会话五",
+      "color": "#4A9EFF",
+      "memberIds": [
+        "A05"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029918,
+      "updatedAt": 1797146029918,
+      "messages": [
+        {
+          "id": "m4",
+          "role": "user",
+          "content": "测试消息 4",
+          "ts": 1797146029918
+        }
+      ]
+    },
+    {
+      "id": "test_dm_5",
+      "name": "测试会话六",
+      "color": "#D96BA0",
+      "memberIds": [
+        "A06"
+      ],
+      "kind": "dm",
+      "createdAt": 1797146029919,
+      "updatedAt": 1797146029919,
+      "messages": [
+        {
+          "id": "m5",
+          "role": "user",
+          "content": "测试消息 5",
+          "ts": 1797146029919
+        }
+      ]
+    },
+    {
+      "id": "test_group_0",
+      "name": "测试群聊",
+      "color": "#E50914",
+      "memberIds": [
+        "A01",
+        "A02",
+        "A03"
+      ],
+      "kind": "group",
+      "createdAt": 1797146029914,
+      "updatedAt": 1797146029914,
+      "messages": [
+        {
+          "id": "mg0",
+          "role": "user",
+          "content": "测试群消息",
+          "ts": 1797146029914
+        }
+      ]
+    }
+  ],
+  "activeGroupId": "test_dm_0",
+  "customAis": [
+    {
+      "id": "A01",
+      "name": "成员一",
+      "title": "测试",
+      "color": "#E50914"
+    },
+    {
+      "id": "A02",
+      "name": "成员二",
+      "title": "测试",
+      "color": "#7C5CFF"
+    },
+    {
+      "id": "A03",
+      "name": "成员三",
+      "title": "测试",
+      "color": "#2DBE7A"
+    }
+  ],
+  "memories": {},
+  "aiProfiles": {},
+  "memoryMeta": {},
+  "memoryCandidates": [],
+  "memoryTombstones": {},
+  "rules": "",
+  "projectArchives": [],
+  "diaries": {},
+  "impressions": {},
+  "evidence": {}
+}
