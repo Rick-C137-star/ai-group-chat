@@ -133,10 +133,10 @@ ipcMain.handle = (channel, handler) => __origIpcHandle(channel, (event, ...args)
     const file = decodeURIComponent(u.pathname).replace(/^\//, '');
     const rendererRoot = path.resolve(__dirname, '..', 'renderer');
     const ok = u.protocol === 'file:' && path.resolve(file).startsWith(rendererRoot);
-    if (!ok) { console.error('拒绝非应用页面 IPC:', raw, channel); return { ok: false, error: '非法调用来源' }; }
-  } catch (_) { return { ok: false, error: '非法调用来源' }; }
+    if (!ok) { console.error('Rejected IPC from non-app page:', raw, channel); return { ok: false, error: 'Invalid caller' }; }
+  } catch (_) { return { ok: false, error: 'Invalid caller' }; }
   const READONLY_ALLOW = new Set(['chats:load','config:get','media:materials','media:open','library:catalogList','library:fullText','library:recall','library:context','deliver:open','usage:summary','shell:openExternal','win:minimize','win:toggleMax','win:close','win:info','win:openSession']);
-  if (!isMainSender(event) && !READONLY_ALLOW.has(channel)) return { ok: false, error: '只读窗口，不能修改数据' };
+  if (!isMainSender(event) && !READONLY_ALLOW.has(channel)) return { ok: false, error: 'Read-only window: changes are not allowed' };
   return handler(event, ...args);
 });
 let mainWindow = null;
@@ -298,7 +298,7 @@ ipcMain.handle('config:set', (_e, cfg) => {
 
 ipcMain.handle('chats:load',(event)=>{const data=readChats(),cfg=readConfig();const migrated=Models.migrate(data,cfg);const routes=Models.ensureSeededRoutes?Models.ensureSeededRoutes(cfg):{changed:false};if(isMainSender(event)){if(migrated||routes.changed)writeConfig(cfg);if(migrated&&data)writeChats(data);}return data;});
 ipcMain.handle('chats:save', (event, data) => {
-  if (!isMainSender(event)) return { ok: false, error: '只读窗口，不能修改数据' };
+  if (!isMainSender(event)) return { ok: false, error: 'Read-only window: changes are not allowed' };
   const cfg=readConfig();if(Models.migrate(data,cfg))writeConfig(cfg);
   writeChats(data);
   sendChatsUpdated();
