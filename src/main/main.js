@@ -208,7 +208,7 @@ function createWindow() {
     frame: process.platform === 'darwin',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     roundedCorners: true,
-    title: 'AI 群聊',
+    title: 'AI Group Chat',
     backgroundColor: '#111111',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

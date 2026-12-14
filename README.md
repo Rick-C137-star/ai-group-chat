@@ -4,6 +4,9 @@ A local-first desktop workspace where a team of AI agents chats with you — and
 
 Built with Electron. Windows first; macOS build is configured but **not notarized or verified on real hardware**.
 
+![AI Group Chat](docs/screenshots/chat.png)
+![Settings](docs/screenshots/settings.png)
+
 ## Why
 
 Most "AI chat" apps give you one assistant in one thread. Real work needs a team: someone plans, someone executes, someone reviews, someone makes images or edits video. AI Group Chat puts those roles in a group chat, with a human chairman who can direct, interrupt, and hand off.
@@ -71,6 +74,6 @@ Local-first; data stays on your machine. AI providers receive the content you se
 
 ## Status
 
-Early open-source release. Windows installer is unsigned. macOS build is not notarized. Interfaces are currently Simplified Chinese; English localization is planned.
+Early open-source release. Windows installer is unsigned. macOS build is not notarized. The app shell and settings are in English; chat content follows what you and your AI team write.
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
