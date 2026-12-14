@@ -22,6 +22,12 @@ Most "AI chat" apps give you one assistant in one thread. Real work needs a team
 - **Frameless, draggable, resizable windows** — custom title bar, Windows and macOS.
 - **Privacy controls** — sandboxed renderer, IPC sender validation, no telemetry, export/import without secrets.
 
+## Download
+
+Windows installer (unsigned): [AI Group Chat v1.1.0](https://github.com/Rick-C137-star/ai-group-chat/releases/tag/v1.1.0)
+
+SmartScreen may warn about an unknown publisher — choose **More info → Run anyway**.
+
 ## Requirements
 
 - Windows 10/11 x64 (primary)
