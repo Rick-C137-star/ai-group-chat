@@ -1,5 +1,33 @@
 (function(){
   const A = window.AIGC;
+// 管家核心工具的原生 function schema；DeepSeek 只认原生/合法工具，不能只靠文本标记。
+const HOST_NATIVE_SCHEMAS = {
+  talk_to_members: {
+    description: '向指定成员发话并等待回复。群聊里回复写进群；私聊里是隔离临时会话。可并行（parallel 默认 true）或按序（parallel:false）。用 memberIds+content 给同一段话，或用 messages 给每人不同的话。',
+    parameters: {
+      type: 'object',
+      properties: {
+        memberIds: { type: 'array', items: { type: 'string' }, description: '要叫的成员 id 列表（不要填管家自己）' },
+        content: { type: 'string', description: '发给所有指定成员的同一段话' },
+        messages: { type: 'array', items: { type: 'object', properties: { memberId: { type: 'string' }, content: { type: 'string' } }, required: ['memberId', 'content'] }, description: '可选：给每个成员分别发不同的话' },
+        parallel: { type: 'boolean', description: '可选，默认 true；false 表示按顺序' }
+      },
+      required: []
+    }
+  },
+  ask_user: {
+    description: '向用户提问并暂停本轮，等待用户回答后再继续。缺少只有用户知道的前提时必须先问。',
+    parameters: { type: 'object', properties: { question: { type: 'string', description: '要问用户的问题' } }, required: ['question'] }
+  },
+  speak_to_user: {
+    description: '把说明或汇总直接发给用户看。写得通俗，对准用户真正问的事。',
+    parameters: { type: 'object', properties: { content: { type: 'string' } }, required: ['content'] }
+  },
+  end_session: {
+    description: '结束本轮管家会话；可带一句结束语。',
+    parameters: { type: 'object', properties: { note: { type: 'string', description: '可选，结束时想跟用户说的话' } }, required: [] }
+  }
+};
 function butlerCardHtml(m) {
   if (!m || !window.ButlerKit) return '';
   if (!m.butlerRecord && !m.butlerPause && !m.butlerSummary && !m.butlerAsk && !m.butlerLive) return '';
@@ -89,8 +117,15 @@ async function butlerModelText(spec, abortCtl, group) {
     webTools: false,
     webPrivate: false
   };
-  // 只把 OpenAI 格式的记忆工具交给模型；管家指挥工具仍用文本标记，避免把非正式定义送进接口。
+  // 记忆工具 + 管家核心指挥工具走原生 function call；其余低层工具仍走文本标记。
   const isOpenAiTool = (x) => !!(x && x.type === 'function' && x.function && x.function.name);
+  const toNativeButlerTool = (d) => {
+    if (!d || !d.name) return null;
+    if (isOpenAiTool(d)) return d;
+    const s = HOST_NATIVE_SCHEMAS[d.name];
+    if (!s) return null;
+    return { type: 'function', function: { name: d.name, description: d.description || s.description, parameters: s.parameters } };
+  };
   const memDefs = (spec && Array.isArray(spec.memoryTools) && spec.memoryTools.length)
     ? spec.memoryTools.filter(isOpenAiTool)
     : ((window.MemoryKit && MemoryKit.MEMORY_TOOL_DEFS) || []).filter(isOpenAiTool);
@@ -105,7 +140,7 @@ async function butlerModelText(spec, abortCtl, group) {
       openAiTools.push(toolDef);
     });
   };
-  addOpenAi(spec && spec.tools);
+  addOpenAi((spec && spec.tools || []).map(toNativeButlerTool));
   addOpenAi(memDefs);
   if (openAiTools.length) {
     payload.memoryTools = memDefs;

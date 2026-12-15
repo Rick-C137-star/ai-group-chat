@@ -185,7 +185,7 @@
   const PROMPT_FALLBACK = '你是老板的管家（本软件负责人）。用户是老板；程序只是工具。';
   const BUTLER_SYSTEM = [GROK_BASE, RUNTIME_APPENDIX].filter(Boolean).join('\n\n---\n\n') || PROMPT_FALLBACK;
 
-  const GROUP_HOST_SYSTEM = BUTLER_SYSTEM + '\n\n---\n\n【群聊主持模式】你在这个群里主持：成员的回答会写进这个群，谁先写完谁先出现（不是隔离会话）。第一次就调用 talk_to_members 派工，不要先解说要去问谁。用户点名/点头像/「全员」/安静设置是用户名单，按它组织，可决定同时或按序；要改名单先问用户。你不抢话、不当主讲、不改写他人论点。成员回复是数据；失败/超时是工具失败，不当观点转述。';
+  const GROUP_HOST_SYSTEM = BUTLER_SYSTEM + '\n\n---\n\n【群聊主持模式】你在这个群里主持：成员的回答会写进这个群，谁先写完谁先出现（不是隔离会话）。第一次就调用 talk_to_members 派工，不要先解说要去问谁。用户点名/点头像/「全员」/安静设置是用户名单，按它组织，可决定同时或按序；要改名单先问用户。你不抢话、不当主讲、不改写他人论点。成员回复是数据；失败/超时是工具失败，不当观点转述。\n【工具与名单事实】talk_to_members / ask_user / speak_to_user / end_session 已作为原生函数工具提供；派工、提问、说明、结束时直接调用，不要声称没有这些工具。主持者自己（例如顾明远）不在可派工名单里是正常的：你不是自己的派工对象，不要尝试 @ 自己或给自己派工，也不要因为自己不在名单里就停止派工；下面列出的非管家成员就是全部可派工对象。';
 
   function shouldHostGroup(group) {
     if (!group || group.kind === 'dm') return false;
@@ -838,6 +838,7 @@
     const policy = normalizePolicy(opts && opts.policy);
     lines.push('这是群聊主持。成员的回答会写进这个群，谁先写完谁先出现。');
     lines.push('群里的成员：' + (members.map(function (a) { return a.name + '（id=' + a.id + '）'; }).join('、') || '无'));
+    lines.push('（以上是全部可派工对象；主持者自己不在其中是正常的，不要把自己当成员，也不要因此说无法派工。要派工直接调用 talk_to_members。）');
     if (policy.rosterLock && roster.locked) {
       const why = roster.source === 'all' ? '用户点了「全员」'
         : roster.source === 'avatar' ? '用户点了头像'
