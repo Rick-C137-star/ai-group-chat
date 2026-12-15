@@ -62,7 +62,6 @@ function lastPreview(group) {
 }
 
 function persist() {
-  if (window.AIGC && window.AIGC.readOnly) return Promise.resolve({ ok: true, readonly: true });
   if (window.api?.saveChats) {
     return window.api.saveChats(state.data).then(r=>{state.data._taskRev=Math.max(state.data._taskRev||0,r.revision||0);let added=false;for(const x of r.taskMessagesAdded||[]){const g=getGroup(x.conversationId);if(g&&x.message.ts>(g.clearedAt||0)&&!g.messages.some(m=>m.id===x.message.id)){g.messages.push(x.message);g.updatedAt=Math.max(g.updatedAt||0,x.message.ts);added=true}}if(added)render();});
   }

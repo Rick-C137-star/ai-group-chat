@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, protocol, dialog, nativeImage, desktopCapturer, session, Tray, Menu, screen, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, protocol, dialog, nativeImage, desktopCapturer, session, Tray, Menu, safeStorage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const Models=require('./models');
@@ -135,40 +135,9 @@ ipcMain.handle = (channel, handler) => __origIpcHandle(channel, (event, ...args)
     const ok = u.protocol === 'file:' && path.resolve(file).startsWith(rendererRoot);
     if (!ok) { console.error('Rejected IPC from non-app page:', raw, channel); return { ok: false, error: 'Invalid caller' }; }
   } catch (_) { return { ok: false, error: 'Invalid caller' }; }
-  const READONLY_ALLOW = new Set(['chats:load','config:get','media:materials','media:open','library:catalogList','library:fullText','library:recall','library:context','deliver:open','usage:summary','shell:openExternal','win:minimize','win:toggleMax','win:close','win:info','win:openSession']);
-  if (!isMainSender(event) && !READONLY_ALLOW.has(channel)) return { ok: false, error: 'Read-only window: changes are not allowed' };
   return handler(event, ...args);
 });
 let mainWindow = null;
-const childWindows = new Set();
-let chatsVersion = 0;
-let chatsBroadcastTimer = null;
-function isMainSender(event) {
-  try { return !!event && BrowserWindow.fromWebContents(event.sender) === mainWindow; } catch (_) { return false; }
-}
-function sendChatsUpdated() {
-  if (chatsBroadcastTimer) clearTimeout(chatsBroadcastTimer);
-  chatsBroadcastTimer = setTimeout(() => {
-    chatsBroadcastTimer = null;
-    chatsVersion += 1;
-    for (const w of childWindows) { try { if (!w.isDestroyed()) w.webContents.send('chats:updated', { version: chatsVersion }); } catch (_) {} }
-  }, 320);
-}
-function windowLayoutFile() { return path.join(app.getPath('userData'), 'windows.json'); }
-function loadWindowLayouts() {
-  try { const arr = JSON.parse(fs.readFileSync(windowLayoutFile(), 'utf8')); return Array.isArray(arr) ? arr.slice(0, 5) : []; } catch (_) { return []; }
-}
-function saveWindowLayouts() {
-  try {
-    const list = [];
-    for (const w of childWindows) {
-      if (!w || w.isDestroyed() || !w.__aigcSession) continue;
-      const b = w.getBounds();
-      list.push({ sessionId: w.__aigcSession, x: b.x, y: b.y, width: b.width, height: b.height });
-    }
-    fs.writeFileSync(windowLayoutFile(), JSON.stringify(list, null, 2), 'utf8');
-  } catch (_) {}
-}
 function attachContextMenu(w) {
   try {
     w.webContents.on('context-menu', (_event, params) => {
@@ -189,31 +158,6 @@ function attachContextMenu(w) {
       } catch (_) {}
     });
   } catch (_) {}
-}
-function openSessionWindow(sessionId, layout) {
-  const w = new BrowserWindow({
-    width: 980, height: 760, minWidth: 720, minHeight: 480,
-    frame: process.platform === 'darwin', titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
-    roundedCorners: true, backgroundColor: '#111111',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, backgroundThrottling: false, nodeIntegration: false, sandbox: true }
-  });
-  if (layout && Number.isFinite(layout.x) && Number.isFinite(layout.y) && Number.isFinite(layout.width) && Number.isFinite(layout.height)) {
-    try { const area = screen.getPrimaryDisplay().workArea; w.setBounds({ x: Math.max(area.x, Math.min(layout.x, area.x + area.width - 200)), y: Math.max(area.y, Math.min(layout.y, area.y + area.height - 200)), width: Math.max(720, Math.min(layout.width, area.width)), height: Math.max(480, Math.min(layout.height, area.height)) }); } catch (_) {}
-  }
-  w.__aigcSession = String(sessionId || '');
-  childWindows.add(w);
-  let layoutTimer = null;
-  const scheduleSave = () => { if (layoutTimer) clearTimeout(layoutTimer); layoutTimer = setTimeout(saveWindowLayouts, 400); };
-  w.on('move', scheduleSave);
-  w.on('resize', scheduleSave);
-  w.setMenuBarVisibility(false);
-  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  w.webContents.on('will-navigate', (e, url) => { try { if (!String(url).startsWith('file://')) e.preventDefault(); } catch (_) { e.preventDefault(); } });
-  w.on('closed', () => { childWindows.delete(w); saveWindowLayouts(); });
-  w.loadFile(path.join(__dirname, '../renderer/index.html'), { query: { readonly: '1', session: w.__aigcSession } });
-  attachContextMenu(w);
-  setTimeout(saveWindowLayouts, 700);
-  return w;
 }
 if(!app.requestSingleInstanceLock())app.exit(0);
 app.on('second-instance',()=>{if(!mainWindow||mainWindow.isDestroyed()){createWindow();return;}mainWindow.show();mainWindow.restore();mainWindow.focus();});
@@ -246,7 +190,6 @@ function createWindow() {
     ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     ses.setPermissionCheckHandler(() => false);
   } catch (_) {}
-  mainWindow.on('closed', () => { try { for (const w of childWindows) { if (!w.isDestroyed()) w.close(); } } catch (_) {} });
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
   attachContextMenu(mainWindow);
   mainWindow.setMenuBarVisibility(false);
@@ -266,8 +209,6 @@ function createWindow() {
 ipcMain.handle('win:minimize', (event) => { try { BrowserWindow.fromWebContents(event.sender)?.minimize(); } catch (_) {} return { ok: true }; });
 ipcMain.handle('win:toggleMax', (event) => { try { const w = BrowserWindow.fromWebContents(event.sender); if (w) { w.isMaximized() ? w.unmaximize() : w.maximize(); } } catch (_) {} return { ok: true }; });
 ipcMain.handle('win:close', (event) => { try { BrowserWindow.fromWebContents(event.sender)?.close(); } catch (_) {} return { ok: true }; });
-ipcMain.handle('win:info', (event) => ({ ok: true, isMain: isMainSender(event), readonly: !isMainSender(event) }));
-ipcMain.handle('win:openSession', (_event, sessionId) => { try { openSessionWindow(sessionId); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; } });
 ipcMain.handle('clipboard:writeText', (_event, text) => { try { clipboard.writeText(String(text == null ? '' : text)); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; } });
 
 app.whenReady().then(() => {
@@ -284,13 +225,11 @@ app.whenReady().then(() => {
     }
   } catch (e) { console.error('密钥加密迁移失败:', e && e.message); }
   createWindow();
-  try { for (const layout of loadWindowLayouts()) { if (layout && layout.sessionId) openSessionWindow(layout.sessionId, layout); } } catch (_) {}
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
-app.on('before-quit', () => { saveWindowLayouts(); });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
@@ -320,12 +259,10 @@ ipcMain.handle('config:set', (_e, cfg) => {
   return { ok: true, hasKey: Boolean(resolveKey(saved)) };
 });
 
-ipcMain.handle('chats:load',(event)=>{const data=readChats(),cfg=readConfig();const migrated=Models.migrate(data,cfg);const routes=Models.ensureSeededRoutes?Models.ensureSeededRoutes(cfg):{changed:false};if(isMainSender(event)){if(migrated||routes.changed)writeConfig(cfg);if(migrated&&data)writeChats(data);}return data;});
-ipcMain.handle('chats:save', (event, data) => {
-  if (!isMainSender(event)) return { ok: false, error: 'Read-only window: changes are not allowed' };
+ipcMain.handle('chats:load',()=>{const data=readChats(),cfg=readConfig();const migrated=Models.migrate(data,cfg);const routes=Models.ensureSeededRoutes?Models.ensureSeededRoutes(cfg):{changed:false};if(migrated||routes.changed)writeConfig(cfg);if(migrated&&data)writeChats(data);return data;});
+ipcMain.handle('chats:save', (_e, data) => {
   const cfg=readConfig();if(Models.migrate(data,cfg))writeConfig(cfg);
   writeChats(data);
-  sendChatsUpdated();
   return { ok: true, revision: 0, taskMessagesAdded: [] };
 });
 

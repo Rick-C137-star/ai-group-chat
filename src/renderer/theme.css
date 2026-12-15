@@ -107,10 +107,6 @@ html.is-mac #winTitlebar { background:transparent; border-bottom:0; }
 .chat-header h2 { line-height: 1.35; margin: 0; }
 .chat-header p { margin-top: 2px; }
 
-/* T7b 只读子窗口 */
-.readonly-mode #composer, .readonly-mode #btnNewGroup, .readonly-mode #btnOpenWindow, .readonly-mode .nav-btn[data-panel="settings"], .readonly-mode .nav-btn[data-panel="contacts"] { display: none !important; }
-.readonly-badge { margin-left: auto; margin-right: 14px; padding: 3px 10px; border-radius: 999px; background: var(--color-accent-soft); color: #ff8a8f; border: 1px solid var(--color-accent-line); font-size: 12px; }
-html.is-mac .readonly-badge { margin-left: 90px; }
 
 /* Language selector */
 .st-lang { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 12px; }

@@ -32,12 +32,6 @@
     const hero = document.getElementById('sessionHero');
     if (hero) hero.hidden = true;
   });
-  const openWin = document.getElementById('btnOpenWindow');
-  if (openWin) openWin.addEventListener('click', function(){
-    if (window.AIGC && AIGC.readOnly) return;
-    const id = window.AIGC && AIGC.state && AIGC.state.data ? AIGC.state.data.activeGroupId : '';
-    if (id) window.api.winOpenSession(id).catch(function(){ });
-  });
   const langSel = document.getElementById('uiLangSelect');
   if (langSel) {
     try { langSel.value = localStorage.getItem('aigc.lang') || 'en'; } catch (_) {}
