@@ -1,92 +1,151 @@
-# AI Group Chat
+# AI群聊工作台（场景一）
 
-[![CI](https://github.com/Rick-C137-star/ai-group-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/Rick-C137-star/ai-group-chat/actions/workflows/ci.yml)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Rick-C137-star/ai-group-chat)](https://github.com/Rick-C137-star/ai-group-chat/releases)
+微信风格的 Windows 桌面群聊：只有你一个真人「平」，群里其余成员全是 AI。你发一句话，多个角色（分析师 / 执行官 / 挑剔评审等）会依次用 DeepSeek 真实回复。
 
-A local-first desktop workspace where a team of AI agents chats with you — and with each other — to get real work done.
+> 此项目由 DeepSeek 完成。
 
-**This project was built by DeepSeek.**
+> 本版只做**场景一：聊天壳 + 多 AI 回复**。报表协作、买指数讨论、海报群、项目进度台、**AI 联网检索**等后续场景再加。当前角色**无实时联网**（仅对话 API）。
 
-Built with Electron. Windows first; macOS build is configured but **not notarized or verified on real hardware**.
+---
 
-![Demo](docs/screenshots/demo.gif)
+## 环境要求
 
-<sub>Chat view · Settings view</sub>
+- Windows 10 / 11
+- [Node.js](https://nodejs.org/) 18 及以上（建议 LTS）
+- DeepSeek API Key（[开通地址](https://platform.deepseek.com/api_keys)）
 
-## Why
+---
 
-Most "AI chat" apps give you one assistant in one thread. Real work needs a team: someone plans, someone executes, someone reviews, someone makes images or edits video. AI Group Chat puts those roles in a group chat, with a human chairman who can direct, interrupt, and hand off.
+## 安装与启动
 
-## Features
+在资源管理器中进入本项目目录（含 `package.json` 的那一层），地址栏输入 `cmd` 回车，然后执行：
 
-- **Multi-AI group chat** — mention one agent, ask several, or let the lead assign work; agents see the shared transcript and their own role/memory.
-- **Bring your own keys (BYOK)** — DeepSeek / Volcano Ark / xAI and other OpenAI-compatible endpoints; keys are encrypted locally with Electron `safeStorage`.
-- **Local-first data** — chats, memories, profiles, library, and rules live on your machine; no vendor backend.
-- **Image generation & local video editing** — optional media tools; 1-second clip editing works offline with bundled FFmpeg.
-- **Local OCR & document text** — Tesseract language packs and PDF/DOCX/XLSX/PPTX extraction.
-- **Multi-window reading** — open a session in a read-only mirror window; the main window remains the single writer, so no lost messages.
-- **Frameless, draggable, resizable windows** — custom title bar, Windows and macOS.
-- **Privacy controls** — sandboxed renderer, IPC sender validation, no telemetry, export/import without secrets.
-
-## Download
-
-Windows installer (unsigned): [AI Group Chat v1.1.0](https://github.com/Rick-C137-star/ai-group-chat/releases/tag/v1.1.0)
-
-SmartScreen may warn about an unknown publisher — choose **More info → Run anyway**.
-
-## Requirements
-
-- Windows 10/11 x64 (primary)
-- Node.js 26+ for development
-- An AI API key (BYOK)
-
-## Quick start (development)
-
-```bash
-git clone <this-repo>
-cd ai-group-chat
-npm ci
-npm run dev
+```bat
+npm install
+npm start
 ```
 
-## Verify & build
+首次启动若未配置密钥，会自动打开「设置」页。
 
-```bash
-npm run verify        # lint + format + unit + launch smoke + interaction smoke
-npm run package:win   # NSIS installer in dist/
+### 填写密钥（二选一）
+
+**方式 A：软件内设置（推荐）**
+
+1. 左侧点齿轮「设置」
+2. 粘贴 DeepSeek API Key
+3. 接口地址默认 `https://api.deepseek.com`，模型默认 `deepseek-chat`
+4. 点「保存」，再点「聊天」返回
+
+**方式 B：环境变量**
+
+```bat
+set DEEPSEEK_API_KEY=你的密钥
+npm start
 ```
 
-FFmpeg is not committed. See `scripts/fetch-ffmpeg.md`. Never commit API keys or `userData/`.
+密钥只保存在本机用户目录下的 `config.json`（路径在设置页底部可见），**不会上传**。项目根目录的 `config.json` 已加入 `.gitignore`，请勿提交密钥。
 
-## Architecture
+也可复制 `config.example.json` 为项目根目录 `config.json` 后填写（开发时同样可读）。
+
+---
+
+## 怎么用（场景一）
+
+1. 左侧看到示例群：**日常协作**、**随便聊聊**
+2. 点「＋」新建群：起名，勾选至少 2 个 AI 成员
+3. 在右侧输入中文问题，点「发送」（或 Enter）
+4. 发送后不是全员必回。点名、`@名字`、「只让某某说」，或点输入区上方的成员头像，就只叫到的人开口；没点名时轮换 1～2 人。纪要官只有被点名或你说「总结一下」才发言
+5. 悬停气泡点「引用」，输入区上方出现引用条，发送后气泡顶部带原文摘要
+6. 点标题旁「⋯」可查看群资料；点成员头像打开 TA 的「记忆本」（里面有「发消息（私聊）」）
+7. 对某个 AI 说「记住……」（如「@分析师 记住我不吃香菜」）会直接写进它的记忆本；它们也会自己记下少量要点，并标明来源。详见 `MODULE7_验收.md`
+
+---
+
+### 规则（模块8）
+
+- 所有 AI 每次说话前，程序都会自动把「规则」放在最前面，最多 10 条，只有你能改。
+- 入口：左侧「设置」→「查看 / 修改规则」，或聊天右上角「⋯」→「规则（所有 AI 都要遵守）」。
+- AI 想改规则时，消息下面会出现一张「提议改规则」卡片，你点「同意」才生效。
+- AI 如果说自己查过网上、或说自己改了规则，程序会在下面加一行提示。
+- 测试：`npm test`（含 `scripts/test-module8.js`）。
+
+### 点名与讨论（模块9）
+
+- 点名只管这一句。想让别人一直安静，就说「其他人先别说话 / 只让X说」，输入框上面会出现提示条，点「解除」或说「解禁」就恢复。
+- 要拿主意的问题，AI 们会自己讨论几轮，最后说「大家谈拢了」，或者请你拍板。默认 50 轮，轮数在「设置」里可改 1～50；连续两轮没有新进展会请你拍板。讨论中你随时发消息，就能打断。
+
+## 目录结构
 
 ```
-src/main/        Electron main process: windows, IPC, storage, media, providers
-src/preload.js   Narrow bridge (contextIsolation + sandbox)
-src/renderer/    UI: app.js (boot only), features/*, core/*, theme.css
-src/shared/      Shared logic used by both processes
-tests/           Unit tests + Electron smoke tests
-scripts/         Build helpers
+ai-group-chat-desktop/
+├── package.json
+├── config.example.json
+├── README.md
+├── REPORT.md
+├── src/
+│   ├── main/
+│   │   ├── main.js      # Electron 主进程、读配置、调 DeepSeek
+│   │   └── preload.js
+│   └── renderer/
+│       ├── index.html
+│       ├── styles.css
+│       ├── quote.js     # 消息引用
+│       ├── orchestrate.js  # 谁发言、接话上限
+│       ├── reply-fold.js   # 短回复 + 展开详情
+│       ├── memory.js       # AI 专属记忆
+│       ├── rules.js        # 规则：注入、提议卡片、程序把关
+│       └── app.js       # 会话列表、气泡、编排与引用
+└── assets/
 ```
 
-Key guarantees:
-- The main process owns writes; child windows are read-only and gated by IPC allowlist.
-- Renderer is sandboxed; all privileged work goes through validated IPC.
-- No secrets in exports, logs, or the repository.
+会话记录保存在 Electron `userData` 目录的 `chats.json`，关闭再开会恢复。
 
-## License
+---
 
-**GPL-3.0** — free to use, study, share, and modify; derivative distributions must remain open under the same license. See [LICENSE](LICENSE).
+## 常见问题
 
-Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+| 现象 | 处理 |
+|------|------|
+| 提示未配置密钥 | 到设置填写 Key，或设 `DEEPSEEK_API_KEY` |
+| HTTP 401 / 认证失败 | Key 错误或过期，到 DeepSeek 控制台重新生成 |
+| 无网络 / 超时 | 检查能否访问 `api.deepseek.com` |
+| `npm install` 很慢 | 可用 `npm install --registry=https://registry.npmmirror.com` |
 
-## Privacy
+---
 
-Local-first; data stays on your machine. AI providers receive the content you send them. Read [PRIVACY.md](PRIVACY.md).
+## 许可
 
-## Status
+GPL-3.0 · 开源协作桌面应用（Windows 先行，macOS 未公证版）
 
-Early open-source release. Windows installer is unsigned. macOS build is not notarized. The app shell and settings are in English; chat content follows what you and your AI team write.
+### 记忆私密与项目归档（模块10）
+新私聊偏好默认只让同一个AI在群里也能用；旧私聊记忆为安全起见先标私密。记忆本可以「标私密/允许带进群」，说「这个别在群里说，保密」也可。群资料/记忆本打开「项目归档本」，或说「何典项目搁置」；卡片保留状态、摘要、重启入口，完整历史不删除。说「重启何典」恢复相关历史。记忆本支持勾选批量删除、归档、恢复，较旧群消息自动压成摘要。当前归档范围是整个当前会话的未归档历史，混合项目请分会话。详见 MODULE10_验收.md。
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+### 联网和上传资料（模块11）
+说「查/搜/今天/最新」或贴网址，程序取资料后让AI短答；气泡标已联网，展开详情看来源。默认搜狗→DuckDuckGo免密钥，设置可关闭联网或切Tavily/博查。遇验证码不绕。文件夹、拖拽、粘贴可传资料，本地复制并抽文字；代码绝不运行，Excel(xlsx)/Word(docx)/PDF支持有界文字召回。图片默认离线中英OCR，视频默认元信息和本地播放；识图地址/模型/key另配并启用才描述画面或少量视频帧。旧内置联网规则迁成「没查到不假装知道」。详见MODULE11_验收.md。
+
+
+## 模块12：消息私密与正确的软件说明
+私聊/群聊类型由程序每次明确注入，附现有功能用法。平说“把刚才那句标为私密/这个保密”本地处理上一条消息及其记忆，或悬停/右键点“标私密”，小锁可取消。私密仅原私聊使用，群里不再进模型上下文与召回，不能撤回群成员已见内容；候选、关联旧回复/引用、摘要同步隔离。详情见 MODULE12_验收.md，测试已并入 npm test。
+
+
+## 模块13：统一AI个人主页与多提供方
+各处AI头像进入同一主页，备注优先、职责固定，自我介绍/记忆本与旧角色身份整合。每成员独立选择DeepSeek、豆包火山方舟或自定义OpenAI兼容；新Key仅本地config保存，旧聊天里的专属Key迁出。豆包全局Key可复用，模型ID/ep接入点ID在成员主页填；测试连接只发无害短句，错误不泄密。后台仍可用DeepSeek。详情见MODULE13_验收.md；真实豆包需用户自备Key后再验。
+
+## 模块14：删除聊天与语义共识
+群资料底部红色“删除并退出”、会话右键“删除聊天”，私聊同样支持；确认前不改数据，删除记录不可在应用内恢复。仅删本会话，AI成员及其他私聊保留；长期记忆保留并标来源会话已删除，私密范围不放宽，候选/本会话归档移除。最后一条会话删除后重启不复活默认群。至少两轮讨论后增加实质一致核对，非互斥补充也可谈拢，不再强等新增字段清空；冲突/明确反对不能冒充共识，未验证点始终保留。详见 MODULE14_验收.md。
+
+
+## 模块15：本机截图/全天分段录屏与视觉分析
+剪刀框选截图，图片/视频先本地预览，只有发送或显式分析才调用豆包视觉；默认复用执行官豆包Key，描述供各成员共用。录屏保存画面＋系统声音，可选麦克风，WebM约5fps，默认5分钟、最长1440分钟、5～10分钟分段；可暂停/继续、托盘指示。本机日期档案可回看/删除、空间/保留天数可设。每段最多12张变化帧，逐段分析及分批日报可展开；音频本地可回放，模块16新增离线转写（模块15原版不转写），全天稳定性尚需长时间使用观察。前台进程黑名单命中丢弃整段并暂停，不等于网页级隐私屏蔽。私聊媒体/报告默认私密。详见 MODULE15_验收.md。
+
+
+## 模块16
+群顶只留人数，紧凑选人＋增删/全员自愿接话；纪要官负责讨论收尾。emoji/历史/本机离线语音可用；whisper.cpp中英语音放入输入框校对再发，也用于录屏分段音轨转写。表格/思维导图气泡内显示，可导出PNG/CSV/Excel；Casey负责软件开发的能力说明随版本更新，视频生成列后续。见MODULE16_验收.md。
+
+
+## 模块17：本机定时任务
+群/私聊自然话→程序确认卡，平确认才启用；设置可暂停/恢复/删除/立即运行，关窗默认缩托盘、开机自启可选。北京时间逐周期补跑，手动运行不移动周期；新闻按目标日筛公开RSS，缺失如实列出，今日抖音榜不冒充昨日，已有本机快照可作非全日榜参考。主进程写报告带版本合并，避免界面并发保存覆盖。任务和快照留本机，备份需带tasks.json/news-snapshots。详见MODULE17_验收.md；部署及真实源结果以verify17/RESULT.md为准。
+
+
+## 联网与接话修复（模块18）
+指定日期/平台查询由程序保留；微博历史热榜用公开日期归档，新闻共用模块17采集器，严格筛目标日期，没取到只一条说明，不开搜索词辩论。普通未点名默认全员按需接话、可跳过，无1～2人/4人硬截断；名字出现在说明或单字“你”不算点名。本机审计只存候选/调用/跳过/错误码，不含正文和Key。详见MODULE18_验收.md。

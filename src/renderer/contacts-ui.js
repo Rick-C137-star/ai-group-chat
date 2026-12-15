@@ -55,7 +55,7 @@
   function subtitleOf(ai) {
     const bits = [ai.title, ai.dept].filter(Boolean);
     if (bits.length) return bits.join(' · ');
-    if (ai.id) return '编号 ' + ai.id;
+    if (ai.id) return (window.AIGC_LANG === 'en' ? 'ID ' : '编号 ') + ai.id;
     return '';
   }
 
@@ -131,14 +131,15 @@
   }
 
   function renderAiDetail(el, ai, state) {
+    const T = (v) => (window.AIGC_I18N && AIGC_I18N.enData) ? AIGC_I18N.enData(v) : v;
     const cfg = state.config || {};
     const data = state.data || {};
     const sub = subtitleOf(ai);
     const model = modelInfo(ai.id, cfg);
     const img = imageModelOf(ai.id, cfg);
-    const intro = String(ai.duty || '').trim() || String((typeof getProfile === 'function' && getProfile(ai.id).selfIntro) || '').trim();
+    const intro = T(String(ai.duty || '').trim() || String((typeof getProfile === 'function' && getProfile(ai.id).selfIntro) || '').trim());
     const remark = String(ai.remark || '').trim();
-    const style = String((typeof getProfile === 'function' && getProfile(ai.id).chatStyle) || '').trim();
+    const style = T(String((typeof getProfile === 'function' && getProfile(ai.id).chatStyle) || '').trim());
     const groups = sharedGroups(data, ai.id);
     const shareBtn = groups.length
       ? '<button type="button" class="ct-link" id="ctSharedBtn" data-ct-shared="' + esc(ai.id) + '">' + groups.length + '个</button>'

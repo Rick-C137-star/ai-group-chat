@@ -86,7 +86,7 @@ function bindEvents() {
   const messageList = $('#messageList');
   if (messageList) {
     messageList.addEventListener('scroll',()=>{const Kit=window.ComposerKit;if(!Kit)return;const g=getGroup(state.data.activeGroupId);if(!g)return;state.scrollByGroup=state.scrollByGroup||{};const pinned=Kit.isPinnedToBottom(messageList);state.scrollByGroup[g.id]={top:messageList.scrollTop,pinned:pinned};if(pinned)hideNewMsgHint();});
-  messageList.addEventListener('contextmenu',e=>{const row=e.target.closest('.msg-row.me');if(!row)return;e.preventDefault();row.classList.add('show-private-action');row.querySelector('.privacy-btn')?.focus();});
+  messageList.addEventListener('contextmenu',e=>{if(window.getSelection().toString().trim())return;const row=e.target.closest('.msg-row.me');if(!row)return;e.preventDefault();row.classList.add('show-private-action');row.querySelector('.privacy-btn')?.focus();});
     messageList.addEventListener('click', (e) => {
       const privateBtn=e.target.closest('[data-private-msg]');if(privateBtn){e.preventDefault();toggleMessagePrivate(privateBtn.dataset.privateMsg);return;}
       const toggle = e.target.closest('.detail-toggle');
@@ -131,6 +131,19 @@ function bindEvents() {
         const row = butlerBtn.closest('.msg-row');
         const id = butlerBtn.dataset.msgId || (row && row.dataset.msgId);
         if (id) onButlerAction(id, butlerBtn.dataset.butlerAct);
+        return;
+      }
+      const copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        e.preventDefault();
+        const row = copyBtn.closest('.msg-row');
+        const g = getGroup(state.data.activeGroupId);
+        const m = g && row && (g.messages || []).find((x) => x.id === copyBtn.dataset.copyMsg);
+        if (!m || !window.api || !window.api.copyText) return;
+        window.api.copyText(String(m.content || '')).then(() => {
+          copyBtn.textContent = '已复制';
+          setTimeout(() => { copyBtn.textContent = '复制'; }, 1200);
+        }).catch(() => {});
         return;
       }
       const btn = e.target.closest('.quote-btn');

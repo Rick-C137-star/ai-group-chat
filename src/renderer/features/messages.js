@@ -170,6 +170,9 @@ function renderMessages() {
     const quoteBtn = canQuote
       ? `<button type="button" class="quote-btn" data-msg-id="${escapeHtml(m.id)}" title="引用这条消息">引用</button>`
       : '';
+    const copyBtn = canQuote
+      ? `<button type="button" class="copy-btn" data-copy-msg="${escapeHtml(m.id)}" title="复制这条消息">复制</button>`
+      : '';
     const privacyButton = isMe ? `<button type="button" class="privacy-btn" data-private-msg="${escapeHtml(m.id)}" aria-label="${m.privateOnly?'取消私密':'标私密'}">${m.privateOnly?'取消私密':'标私密'}</button>` : '';
     row.innerHTML = `
       <div class="msg-avatar" ${!isMe&&m.aiId?`data-open-ai="${escapeHtml(m.aiId)}" data-open-ai-name="${escapeHtml(name)}" role="button" tabindex="0" title="打开个人主页"`:""} style="background:${color}">${!isMe&&getAi(m.aiId)?.avatarImage?avatarInner(getAi(m.aiId)):escapeHtml(short)}</div>
@@ -177,7 +180,7 @@ function renderMessages() {
         <div class="msg-name"><span class="msg-who"${!isMe&&m.aiId?` data-open-ai="${escapeHtml(m.aiId)}" data-open-ai-name="${escapeHtml(name)}" role="button" tabindex="0" title="打开个人主页"`:''}>${escapeHtml(name)}</span>${isMe&&HUMAN.title?'<span class="msg-sep"> · </span><span class="msg-role">'+escapeHtml(HUMAN.title)+'</span>':''}${!isMe&&roleTitle?'<span class="msg-sep"> · </span><span class="msg-role">'+escapeHtml(roleTitle)+'</span>':''}${!isMe&&m.aiId?'<span class="msg-meta"> · '+escapeHtml(PeopleKit.label(m.modelInfo||state.config.aiModels?.[m.aiId]||{provider:'deepseek',model:state.config.model}))+'</span>':''}<span class="msg-meta"> · ${formatTime(m.ts)}</span>${m.discussRound ? `<span class="msg-meta"> · 第${m.discussRound}轮</span>` : ''}${m.privateOnly?' <span class="private-lock" title="私密：不进入群聊上下文或召回">🔒 私密</span>':''}</div>
         <div class="bubble-line">
           <div class="bubble${m.error ? ' error' : ''}${m.streaming ? ' streaming' : ''}">${quoteBlockHtml(m.quote)}${bubbleContentHtml(m)}${butlerCardHtml(m)}${discussionProgressHtml(m)}${ruleProposalHtml(m)}${dutyProposalHtml(m)}${window.RepairUI?RepairUI.cardHtml(m):''}${window.TaskUI?TaskUI.card(m,group):''}</div>
-          ${quoteBtn}${privacyButton}
+          ${copyBtn}${quoteBtn}${privacyButton}
         </div>
       </div>`;
     box.appendChild(row);

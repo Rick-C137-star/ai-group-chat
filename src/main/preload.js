@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   winOpenSession: (id) => ipcRenderer.invoke('win:openSession', id),
   winInfo: () => ipcRenderer.invoke('win:info'),
   onChatsUpdated: (cb) => { const h = (_e, d) => cb(d); ipcRenderer.on('chats:updated', h); return () => ipcRenderer.removeListener('chats:updated', h); },
+  copyText: (text) => ipcRenderer.invoke('clipboard:writeText', text),
   mediaImage: (d) => ipcRenderer.invoke('media:image', d),
   mediaOpen: (id) => ipcRenderer.invoke('media:open', id),
   mediaSave: (id) => ipcRenderer.invoke('media:save', id),

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, protocol, dialog, nativeImage, desktopCapturer, session, Tray, Menu, screen, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, protocol, dialog, nativeImage, desktopCapturer, session, Tray, Menu, screen, safeStorage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const Models=require('./models');
@@ -169,6 +169,27 @@ function saveWindowLayouts() {
     fs.writeFileSync(windowLayoutFile(), JSON.stringify(list, null, 2), 'utf8');
   } catch (_) {}
 }
+function attachContextMenu(w) {
+  try {
+    w.webContents.on('context-menu', (_event, params) => {
+      try {
+        const items = [];
+        const flags = params.editFlags || {};
+        if (params.isEditable) {
+          items.push({ role: 'cut', enabled: !!flags.canCut });
+          items.push({ role: 'copy', enabled: !!flags.canCopy });
+          items.push({ role: 'paste', enabled: !!flags.canPaste });
+          items.push({ type: 'separator' });
+          items.push({ role: 'selectAll' });
+        } else if (params.selectionText && String(params.selectionText).trim()) {
+          items.push({ role: 'copy' });
+          items.push({ role: 'selectAll' });
+        }
+        if (items.length) Menu.buildFromTemplate(items).popup({ window: w });
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
 function openSessionWindow(sessionId, layout) {
   const w = new BrowserWindow({
     width: 980, height: 760, minWidth: 720, minHeight: 480,
@@ -190,6 +211,7 @@ function openSessionWindow(sessionId, layout) {
   w.webContents.on('will-navigate', (e, url) => { try { if (!String(url).startsWith('file://')) e.preventDefault(); } catch (_) { e.preventDefault(); } });
   w.on('closed', () => { childWindows.delete(w); saveWindowLayouts(); });
   w.loadFile(path.join(__dirname, '../renderer/index.html'), { query: { readonly: '1', session: w.__aigcSession } });
+  attachContextMenu(w);
   setTimeout(saveWindowLayouts, 700);
   return w;
 }
@@ -226,6 +248,7 @@ function createWindow() {
   } catch (_) {}
   mainWindow.on('closed', () => { try { for (const w of childWindows) { if (!w.isDestroyed()) w.close(); } } catch (_) {} });
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+  attachContextMenu(mainWindow);
   mainWindow.setMenuBarVisibility(false);
   mainWindow.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   mainWindow.webContents.on('will-navigate',(e,url)=>{
@@ -245,6 +268,7 @@ ipcMain.handle('win:toggleMax', (event) => { try { const w = BrowserWindow.fromW
 ipcMain.handle('win:close', (event) => { try { BrowserWindow.fromWebContents(event.sender)?.close(); } catch (_) {} return { ok: true }; });
 ipcMain.handle('win:info', (event) => ({ ok: true, isMain: isMainSender(event), readonly: !isMainSender(event) }));
 ipcMain.handle('win:openSession', (_event, sessionId) => { try { openSessionWindow(sessionId); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; } });
+ipcMain.handle('clipboard:writeText', (_event, text) => { try { clipboard.writeText(String(text == null ? '' : text)); return { ok: true }; } catch (e) { return { ok: false, error: String(e.message || e) }; } });
 
 app.whenReady().then(() => {
   try {

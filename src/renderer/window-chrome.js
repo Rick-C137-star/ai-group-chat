@@ -38,4 +38,12 @@
     const id = window.AIGC && AIGC.state && AIGC.state.data ? AIGC.state.data.activeGroupId : '';
     if (id) window.api.winOpenSession(id).catch(function(){ });
   });
+  const langSel = document.getElementById('uiLangSelect');
+  if (langSel) {
+    try { langSel.value = localStorage.getItem('aigc.lang') || 'en'; } catch (_) {}
+    langSel.addEventListener('change', function(){
+      try { localStorage.setItem('aigc.lang', langSel.value); } catch (_) {}
+      location.reload();
+    });
+  }
 })();

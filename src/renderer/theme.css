@@ -97,6 +97,10 @@ html.is-mac #winTitlebar { background:transparent; border-bottom:0; }
 .session-hero .hero-sub { font-size: 13px; color: var(--color-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .session-hero #heroContinue { margin-top: 12px; padding: 7px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: var(--color-accent); color: #fff; font-size: 13px; cursor: pointer; }
 .session-hero #heroContinue:hover { background: var(--color-accent-hover); }
+.copy-btn { flex: none; margin-top: 2px; padding: 2px 7px; border: 0; border-radius: 5px; background: rgba(255,255,255,.08); color: var(--color-text-2); font-size: 12px; line-height: 1.5; cursor: pointer; opacity: .7; }
+.copy-btn:hover { opacity: 1; background: rgba(255,255,255,.16); color: #fff; }
+.msg-row.me .copy-btn { background: rgba(0,0,0,.16); color: #2a0a0a; }
+.msg-row.me .copy-btn:hover { background: rgba(0,0,0,.28); color: #000; }
 
 /* 聊天头部标题不被裁切 */
 .chat-header { min-height: 64px; }
@@ -107,3 +111,8 @@ html.is-mac #winTitlebar { background:transparent; border-bottom:0; }
 .readonly-mode #composer, .readonly-mode #btnNewGroup, .readonly-mode #btnOpenWindow, .readonly-mode .nav-btn[data-panel="settings"], .readonly-mode .nav-btn[data-panel="contacts"] { display: none !important; }
 .readonly-badge { margin-left: auto; margin-right: 14px; padding: 3px 10px; border-radius: 999px; background: var(--color-accent-soft); color: #ff8a8f; border: 1px solid var(--color-accent-line); font-size: 12px; }
 html.is-mac .readonly-badge { margin-left: 90px; }
+
+/* Language selector */
+.st-lang { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px 12px; }
+.st-lang label { color:var(--color-text-3); font-size:12px; }
+.st-lang select { flex:0 0 auto; padding:4px 8px; border-radius:8px; border:1px solid var(--color-line-2); background:var(--color-bg-raised); color:var(--color-text-1); font-size:12px; }

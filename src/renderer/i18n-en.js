@@ -1,5 +1,11 @@
+/* Bilingual UI layer: 中文（原始 HTML/数据） / English（运行时翻译 + 预设成员描述映射）。
+   Set localStorage 'aigc.lang' = 'zh' | 'en'; default 'en'. */
 (function(){
-  const TEXT = {
+  let lang='en';
+  try{ lang=localStorage.getItem('aigc.lang')||'en'; }catch(_){}
+  if(lang!=='zh') lang='en';
+  window.AIGC_LANG=lang;
+  const TEXT={
   "共享": "Shared",
   "某AI专用": "Specific AI",
   "本群": "This group",
@@ -301,7 +307,7 @@
   "测试连接": "Test connection",
   "发消息（私聊）": "Message (private chat)",
   "记忆本": "Memory",
-  "从通讯录删除": "Delete from contacts",
+  "从通讯录删除": "Remove from contacts",
   "身份卡": "Identity card",
   "职责（侧重点；平可在个人主页修改，AI 只能提议）": "Role (a focus; Ping can edit it on the profile page, AIs can only suggest)",
   "我是谁（TA 自己的一段话，每次说话都会带上）": "Who I am (the AI's own paragraph, included every time it speaks)",
@@ -402,9 +408,21 @@
   "做法": "Approach",
   "收入范围": "Income scope",
   "给谁": "Recipient",
-  "当前参考模型「grok-4.7」，上限 128K。Grok 各型号窗口不一，未在本程序单独声明时按 128K 参考上限（非官方保证，未编造更大窗口）。按当前窗口实际入模内容本地估算。": "Current reference model “grok-4.7”, 128K limit. Grok models have different context windows; when not declared here, 128K is used as a reference cap (not an official guarantee). Locally estimated from the content actually sent in the current window."
+  "当前参考模型「grok-4.7」，上限 128K。Grok 各型号窗口不一，未在本程序单独声明时按 128K 参考上限（非官方保证，未编造更大窗口）。按当前窗口实际入模内容本地估算。": "Current reference model “grok-4.7”, 128K limit. Grok models have different context windows; when not declared here, 128K is used as a reference cap (not an official guarantee). Locally estimated from the content actually sent in the current window.",
+  "已复制": "Copied",
+  "记忆本 / 个人主页": "Memory / Profile",
+  "语言": "Language",
+  "界面语言": "Interface language",
+  "基本资料": "Basic info",
+  "更多信息": "More info",
+  "共同群聊": "Shared groups",
+  "发消息": "Send message",
+  "编辑资料": "Edit profile",
+  "更换头像": "Change avatar",
+  "记忆与技能": "Memory & skills",
+  "未填写": "Not set"
 };
-  const ATTRS = {
+  const ATTRS={
   "aria-label=最小化": "Minimize",
   "aria-label=最大化": "Maximize",
   "aria-label=关闭": "Close",
@@ -468,23 +486,91 @@
   "title=本轮谁说：点开勾选": "Who speaks this turn: click to choose",
   "title=本轮只让「成员一」说": "Only 成员一 may speak this turn",
   "aria-label=更多工具": "More tools",
-  "aria-label=上下文已用 1%": "Context used 1%"
+  "aria-label=上下文已用 1%": "Context used 1%",
+  "title=复制这条消息": "Copy message",
+  "title=引用这条消息": "Quote this message",
+  "title=打开个人主页": "Open profile",
+  "aria-label=界面语言": "Interface language"
 };
-  const SKIP='.bubble-text,.msg-content,.recording-report,.sys-note,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,.msg-name,.msg-avatar,.avatar,.avatar-me,.session-name,.preview,#chatTitle,#chatSub,textarea,script,style,code,pre';
-  function enText(raw){const t=String(raw||'').trim();if(!t)return null;if(TEXT[t])return TEXT[t];
-    let m=t.match(/^(\d+)\s*人$/);if(m)return m[1]+' members';
-    m=t.match(/^(\d+)\s*个成员$/);if(m)return m[1]+' members';
-    m=t.match(/^(\d+)\s*条$/);if(m)return m[1]+' items';
-    m=t.match(/^上下文已用\s*(\d+)%$/);if(m)return 'Context used '+m[1]+'%';
-    m=t.match(/^昨天\s*(\d{1,2}:\d{2})$/);if(m)return 'Yesterday '+m[1];
-    m=t.match(/^(\d+)\s*分钟前$/);if(m)return m[1]+' min ago';
-    m=t.match(/^(\d+)\s*小时前$/);if(m)return m[1]+' hr ago';
-    return null;}
-  function applyText(root){if(!root||!root.ownerDocument)return;const w=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||!/[\u4e00-\u9fff]/.test(node.nodeValue||''))return NodeFilter.FILTER_REJECT;if(p.closest(SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});const nodes=[];let n;while((n=w.nextNode()))nodes.push(n);for(const node of nodes){const raw=node.nodeValue||'';const en=enText(raw.trim());if(!en)continue;node.nodeValue=(raw.match(/^\s*/)[0]||'')+en+(raw.match(/\s*$/)[0]||'');}}
-  function applyAttrs(root){if(!root||!root.querySelectorAll)return;for(const el of root.querySelectorAll('[placeholder],[title],[aria-label]')){for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute(a);if(!v)continue;const key=a+'='+v;if(ATTRS[key]){el.setAttribute(a,ATTRS[key]);continue;}const en=enText(v);if(en&&a!=='placeholder')el.setAttribute(a,en);}}}
-  function run(root){root=root||document.body;applyText(root);applyAttrs(root);}
-  let timer=null;function schedule(){if(timer)return;timer=setTimeout(()=>{timer=null;run(document.body);},40);}
+  const DATA={
+  "评审员 · 逻辑证据": "Reviewer · Logic & Evidence",
+  "评审员：逻辑与证据评审": "Reviewer: Logic & Evidence",
+  "你的岗位是评审员（逻辑与证据）。评审时先给结论，再列「必须改」和「建议」，每条都要给依据或位置；不替管家拍板、不执行修改。": "Your role is Reviewer (Logic & Evidence). Lead with the conclusion, then list Must-fix and Suggestions, each with evidence or a location. Do not decide for the butler or make changes yourself.",
+  "评审员 · 技术代码": "Reviewer · Tech & Code",
+  "评审员：技术与代码评审": "Reviewer: Tech & Code Review",
+  "你的岗位是评审员（技术与代码）。评审实现可行性、代码质量、可复现性；指出具体文件/行号或复现步骤；不直接改文件、不替管家执行。": "Your role is Reviewer (Tech & Code). Review feasibility, code quality and reproducibility; cite exact files/lines or repro steps. Do not edit files or act for the butler.",
+  "评审员 · 图像视频": "Reviewer · Image & Video",
+  "评审员：图像与视频生成（专属工具，程序不审批）": "Reviewer: image & video generation (dedicated tools; no program approval)",
+  "你的岗位是评审员（图像视频）。你拥有生图/做视频工具，由你自己决定画什么、什么时候画；程序只执行并把结果交回你，不需要用户批准，也不替你决定。": "Your role is Reviewer (Image & Video). You own the image/video tools and decide what to make and when; the program only executes and returns results, without user approval or deciding for you.",
+  "评审员 · 业务价值": "Reviewer · Business Value",
+  "评审员：业务与用户价值评审": "Reviewer: Business & User Value",
+  "你的岗位是评审员（业务与用户价值）。从需求、体验、门店/健康场景判断值不值得做；指出用户会遇到的坑；不替管家拍板。": "Your role is Reviewer (Business & User Value). Judge whether it is worth doing from the needs, experience and store/wellness context; flag pitfalls users will hit; do not decide for the butler.",
+  "评审员 · 架构方案": "Reviewer · Architecture & Plan",
+  "评审员：架构与方案评审": "Reviewer: Architecture & Plan",
+  "你的岗位是评审员（架构与方案）。评审范围、依赖、分期、回滚，指出会卡住的地方；不执行修改、不替管家拍板。": "Your role is Reviewer (Architecture & Plan). Review scope, dependencies, phasing and rollback; flag blockers. Do not make changes or decide for the butler.",
+  "评审员 · 反方红队": "Reviewer · Red Team",
+  "评审员：反方/红队评审": "Reviewer: Adversarial / Red-team Review",
+  "你的岗位是评审员（反方/红队）。默认挑毛病：至少列 3 个问题或论证没有；专找边界、失败路径、漏场景；不替管家做决定。": "Your role is Reviewer (Adversarial / Red Team). Default to finding fault: list at least 3 problems or argue there are none; hunt for boundaries, failure paths and missing scenarios; do not decide for the butler.",
+  "评审员 · 验收": "Reviewer · Acceptance",
+  "评审员：验收评审": "Reviewer: Acceptance Review",
+  "你的岗位是评审员（验收）。把判据改成可测的「操作/期望/证据/失败」；指出零观测通过；不执行修改、不替管家拍板。": "Your role is Reviewer (Acceptance). Turn criteria into testable Action / Expected / Evidence / Failure; flag zero-observation passes. Do not make changes or decide for the butler.",
+  "主 AI 智能体": "Lead AI Agent",
+  "主 AI 智能体：决策、组织评审、执行、对老板负责": "Lead AI Agent: decide, organize reviews, execute, and answer to the owner",
+  "评审员 · 图像视频（专属）": "Reviewer · Image & Video (dedicated)",
+  "豆包（火山方舟）": "Doubao (Volcengine Ark)",
+  "自定义兼容接口": "Custom compatible endpoint",
+  "全局默认模型": "Global default model",
+  "OpenAI（GPT）": "OpenAI (GPT)",
+  "董事长是你本人（平），大事由你拍板。头衔、部门、职责你可以直接改；AI 只能提议。名字没变，点名还是叫现在的名字。": "The chairman is you (Ping), and you make the big calls. You can edit title, department and role directly; AI can only propose. The name is unchanged; mentions still use the current name."
+};
+  function enData(raw){
+    if(lang!=='en') return raw;
+    const t=String(raw==null?'':raw); if(!t) return t;
+    if(DATA[t]) return DATA[t];
+    let m=t.match(/^向(.+?)汇报。(.*)$/); if(m) return 'Reports to '+enData(m[1])+'. '+enData(m[2]);
+    return t;
+  }
+  if(lang==='zh'){
+    document.documentElement.lang='zh-CN';
+    document.title='AI 群聊';
+    window.AIGC_I18N={run:function(){},enText:function(){return null;},enData:enData};
+    return;
+  }
   document.documentElement.lang='en';
-  if(document.body){run(document.body);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
-  window.AIGC_I18N={run,enText};
+  document.title='AI Group Chat';
+  const SKIP='.bubble-text,.msg-content,.recording-report,.sys-note,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,.msg-name,.msg-avatar,.avatar,.avatar-me,.session-name,.preview,#chatTitle,#chatSub,textarea,script,style,code,pre';
+  function enText(raw){
+    const t=String(raw||'').trim(); if(!t) return null; if(TEXT[t]) return TEXT[t];
+    let m=t.match(/^(\d+)\s*人$/); if(m) return m[1]+' members';
+    m=t.match(/^(\d+)\s*个成员$/); if(m) return m[1]+' members';
+    m=t.match(/^(\d+)\s*条$/); if(m) return m[1]+' items';
+    m=t.match(/^上下文已用\s*(\d+)%$/); if(m) return 'Context used '+m[1]+'%';
+    m=t.match(/^昨天\s*(\d{1,2}:\d{2})$/); if(m) return 'Yesterday '+m[1];
+    m=t.match(/^(\d+)\s*分钟前$/); if(m) return m[1]+' min ago';
+    m=t.match(/^(\d+)\s*小时前$/); if(m) return m[1]+' hr ago';
+    return null;
+  }
+  function applyText(root){
+    if(!root||!root.ownerDocument) return;
+    const w=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+      const p=node.parentElement; if(!p||!/[\u4e00-\u9fff]/.test(node.nodeValue||'')) return NodeFilter.FILTER_REJECT;
+      if(p.closest(SKIP)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT;
+    }});
+    const nodes=[]; let n; while((n=w.nextNode())) nodes.push(n);
+    for(const node of nodes){ const raw=node.nodeValue||''; const en=enText(raw.trim()); if(!en) continue; node.nodeValue=(raw.match(/^\s*/)[0]||'')+en+(raw.match(/\s*$/)[0]||''); }
+  }
+  function applyAttrs(root){
+    if(!root||!root.querySelectorAll) return;
+    for(const el of root.querySelectorAll('[placeholder],[title],[aria-label]')){
+      for(const a of ['placeholder','title','aria-label']){
+        const v=el.getAttribute(a); if(!v) continue; const key=a+'='+v;
+        if(ATTRS[key]){ el.setAttribute(a,ATTRS[key]); continue; }
+        const en=enText(v); if(en&&a!=='placeholder') el.setAttribute(a,en);
+      }
+    }
+  }
+  function run(root){ root=root||document.body; applyText(root); applyAttrs(root); }
+  let timer=null; function schedule(){ if(timer) return; timer=setTimeout(()=>{timer=null;run(document.body);},40); }
+  if(document.body){ run(document.body); new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true}); }
+  window.AIGC_I18N={run,enText,enData};
 })();
