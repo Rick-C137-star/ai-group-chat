@@ -179,7 +179,7 @@
   "继续对话": "Resume chat",
   "通讯录管理": "Manage contacts",
   "新建联系人": "New contact",
-  "新建群聊": "New chat",
+  "新建群聊": "New group",
   "类似微信的 AI 群聊": "An AI group chat, WeChat-style",
   "新窗": "New window",
   "从左侧选择群聊，或点击「＋」新建": "Select a group chat on the left, or click ＋ to create one",
@@ -193,7 +193,7 @@
   "聊天信息": "Chat info",
   "添加": "Add",
   "移出": "Remove",
-  "群聊名称": "Chat name",
+  "群聊名称": "Group name",
   "保存": "Save",
   "规则（所有 AI 都要遵守）": "Rules (every AI must follow)",
   "看大家分工进度": "See everyone's assignment progress",
@@ -420,7 +420,11 @@
   "编辑资料": "Edit profile",
   "更换头像": "Change avatar",
   "记忆与技能": "Memory & skills",
-  "未填写": "Not set"
+  "未填写": "Not set",
+  "群聊信息": "Group info",
+  "全员": "All",
+  "继续讨论（再跑 10 轮）": "Continue (10 more rounds)",
+  "立即总结": "Summarize now"
 };
   const ATTRS={
   "aria-label=最小化": "Minimize",

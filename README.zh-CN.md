@@ -10,6 +10,8 @@
 
 **此项目由 DeepSeek 完成。**
 
+📖 **使用手册：** [简体中文](docs/USER_GUIDE.zh-CN.md) · [English](docs/USER_GUIDE.md) —— 安装、密钥配置、群聊与管家分工、评审团、排错。
+
 基于 Electron。Windows 先行；macOS 构建已配置，但**未公证、未在真机验证**。
 
 ![演示](docs/screenshots/demo.gif)
