@@ -72,8 +72,10 @@ function renderSessions() {
 
   const allSorted = sortedGroups();
   const active = getGroup(state.data.activeGroupId) || allSorted[0] || null;
+  let heroDismissed = false;
+  try { heroDismissed = localStorage.getItem('aigc.hero.dismissed') === '1'; } catch (_) {}
   if (hero) {
-    if (active) {
+    if (active && !heroDismissed) {
       hero.hidden = false;
       if (heroTitle) heroTitle.textContent = active.kind === 'dm' ? (getAi((active.memberIds||[])[0])?.name || active.name) : active.name;
       if (heroSub) {

@@ -1,4 +1,4 @@
-﻿(function(){
+(function(){
   const isMac = /Mac/i.test(navigator.platform || '');
   document.documentElement.classList.toggle('is-mac', isMac);
   const bar = document.getElementById('winTitlebar');
@@ -24,6 +24,13 @@
 ){
     const act = document.querySelector('.session-item.active') || document.querySelector('.session-item');
     if (act) act.click();
+  });
+  const heroClose = document.getElementById('heroClose');
+  if (heroClose) heroClose.addEventListener('click', function(e){
+    e.stopPropagation();
+    try { localStorage.setItem('aigc.hero.dismissed', '1'); } catch (_) {}
+    const hero = document.getElementById('sessionHero');
+    if (hero) hero.hidden = true;
   });
   const openWin = document.getElementById('btnOpenWindow');
   if (openWin) openWin.addEventListener('click', function(){
