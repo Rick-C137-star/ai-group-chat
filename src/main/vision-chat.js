@@ -198,7 +198,9 @@ function textOf(content) {
 }
 
 function appendToLastUser(messages, note, images, cap) {
-  const msgs = (messages || []).map((m) => ({ role: m.role, content: m.content }));
+  // 只改最后一条 user 消息；保留 tool_calls / tool_call_id / name 等字段，
+  // 否则记忆/加载工具续写时 DeepSeek 会因 tool 消息缺 tool_call_id 报 422。
+  const msgs = (messages || []).map((m) => Object.assign({}, m));
   let idx = -1;
   for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'user') { idx = i; break; }
   if (!note && !(cap === 'supported' && images && images.length)) return msgs;
@@ -206,7 +208,7 @@ function appendToLastUser(messages, note, images, cap) {
   const content = (cap === 'supported' && images.length)
     ? [{ type: 'text', text }].concat(images.map((im) => ({ type: 'image_url', image_url: { url: im.url } })))
     : text;
-  if (idx >= 0) msgs[idx] = { role: 'user', content };
+  if (idx >= 0) msgs[idx] = Object.assign({}, msgs[idx], { role: 'user', content });
   else msgs.push({ role: 'user', content });
   return msgs;
 }
@@ -229,6 +231,8 @@ async function prepare(payload, ctx) {
   });
   const attach = cap === 'supported' ? loaded.images : [];
   const attempted = ((vision.ids || []).length > 0) || (loaded.images && loaded.images.length > 0) || (loaded.errors && loaded.errors.length > 0);
+  // 纯文字回合不进入多模态改写：原样返回，避免重写消息结构。
+  if (!attempted) return { payload: p, attached: false, skipped: 'no-attachments' };
   const note = attempted ? notes(cap, peeked.model, attach, loaded.errors, true) : '';
   return {
     payload: Object.assign({}, p, { messages: appendToLastUser(p.messages || [], note, attach, cap) }),
