@@ -92,6 +92,6 @@ Local-first; data stays on your machine. AI providers receive the content you se
 
 ## Status
 
-Early open-source release. Windows installer is unsigned. macOS build is not notarized. UI supports English / 简体中文; user-entered names, notes and custom self-introductions stay in the language they were written in.
+Early open-source release. Windows installer is unsigned. macOS build is not notarized. UI supports English / 简体中文; built-in sample chats, system notices and preset member descriptions are translated, while user-entered messages, names, notes and custom self-introductions stay in the language they were written in.
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -98,6 +98,7 @@ Applies to v1.1.0 (2026-12-15). UI labels may change; trust the app's current wo
 - **Copy**: each message has a **Copy** button; right-click offers Copy / Paste / Select all; `Ctrl+C` / `Ctrl+V` work.
 - **Stop**: use the stop button while sending; on a Butler pause card choose **Continue (10 more rounds)** or **Summarize now**.
 - **Language**: Settings → Language: English / 简体中文 (reloads the UI).
+- **What gets translated in English mode:** UI labels, built-in sample chats, system notices, preset member descriptions, and the default human label. **Your own messages, custom chat names, member names, notes and custom self-introductions are not auto-translated** — they stay as you wrote them. That is intentional: silently rewriting user data would be worse than showing it.
 - **Recent chats card**: close it with ×; dismissal is remembered. Clear `localStorage['aigc.hero.dismissed']` to bring it back.
 
 ---

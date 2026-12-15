@@ -55,7 +55,7 @@
   "已重启 ${a.name}，会按原文恢复相关历史。入口：${a.restartEntry}": "Restarted ${a.name}; related history will be restored from the original text. Entry point: ${a.restartEntry}",
   "读取配置失败：": "Failed to load settings: ",
   "未知错误": "Unknown error",
-  "发送未成功：还没有可用的 API 密钥。请点左侧「设置」填默认密钥，或在「AI 角色」里给成员填专属 API。": "Send failed: no API key available. Click “Settings” on the left to set a default key, or give a member a dedicated API key under “AI Roles”.",
+  "发送未成功：还没有可用的 API 密钥。请点左侧「设置」填默认密钥，或在「AI 角色」里给成员填专属 API。": "Send failed: no API key is available. Open Settings to enter a default key, or give a member its own API key in Contacts.",
   "渲染失败": "Render failed",
   "用户先停着": "User paused",
   "好，大家先停着，等你补充。": "OK, everyone pause until you add more.",
@@ -67,7 +67,7 @@
   "无": "None",
   "只根据下面所有成员的最终主张合并（不采纳旧方案）：\\n": "Merge only the final positions of all members below (do not adopt earlier proposals):\\n",
   "本轮按点名或闭嘴，没有安排 AI 发言。": "This round is roll call or silence only; no AI was scheduled to speak.",
-  "这个会话里没有可回复的成员。": "No members to reply in this chat.",
+  "这个会话里没有可回复的成员。": "No members are available to reply in this chat.",
   "发送失败：": "Send failed: ",
   "用户插话了，刚才的讨论先停下。": "The user interrupted; the discussion is paused.",
   "收尾渲染失败": "Wrap-up render failed",
@@ -98,9 +98,9 @@
   "找不到原来的消息。": "Original message not found.",
   "找不到原来的消息，可能已删除或不可用。": "Original message not found; it may have been deleted or unavailable.",
   ").length/10)*10)} 字\"`:": ").length/10)*10)} chars\"`:",
-  "选择一个群聊": "Select a group chat",
+  "选择一个群聊": "Choose a chat",
   "多 AI 协作 · 场景一": "Multi-AI collaboration · Scene 1",
-  "AI 成员": "AI members",
+  "AI 成员": "AI member",
   "成员 ${(group.memberIds || []).length + 1} 人": "${(group.memberIds || []).length + 1} members",
   "含本机机器转写（未人工核实）": "Includes on-device machine transcription (not human-checked)",
   "未取得可用音频转写": "No usable audio transcription",
@@ -156,9 +156,9 @@
   "已保存。点左侧「聊天」即可继续。": "Saved. Click “Chat” on the left to continue.",
   "已保存，但默认密钥为空；请给角色填专属 API，或稍后再填默认密钥。": "Saved, but the default key is empty; give a role its own API key, or add the default key later.",
   "昨天": "Yesterday",
-  "继续这段对话": "Continue this conversation",
+  "继续这段对话": "Continue this chat",
   "没有匹配「${rawQ}」的群聊": "No groups match \"${rawQ}\"",
-  "暂无会话，点右上角＋新建": "No chats yet. Click ＋ in the top right to create one.",
+  "暂无会话，点右上角＋新建": "No chats yet — click ＋ at the top right to create one",
   "群": "Group",
   "<span class=\"at-tag\">[有人@我]</span>": "<span class=\"at-tag\">[Mentioned you]</span>",
   "群里至少保留 ": "A group needs at least ",
@@ -434,7 +434,18 @@
   "检查": "Check",
   "测试管家模型": "Test Butler model",
   "请选择模型": "Select a model",
-  "可选：当你把管家或某个成员切到 Grok 时才需要；开源默认不要求 xAI": "Optional: only needed when you switch the Butler or a member to Grok; open-source defaults do not require xAI"
+  "可选：当你把管家或某个成员切到 Grok 时才需要；开源默认不要求 xAI": "Optional: only needed when you switch the Butler or a member to Grok; open-source defaults do not require xAI",
+  "董事长": "Chairman",
+  "决策层": "Decision layer",
+  "管家": "Butler",
+  "日常协作": "Daily collaboration",
+  "随便聊聊": "Casual chat",
+  "日常": "Daily",
+  "随便": "Casual",
+  "暂无消息": "No messages yet",
+  "群已创建。成员会按你点名或当前接任务的人完整处理；需要时再请其他人协助。你可以开始提问。": "Group created. Members will handle your request in full when mentioned or currently assigned; ask others for help when needed. You can start asking.",
+  "轻松讨论区。未点名时由当前接任务的人回答。": "Casual discussion area. If no one is mentioned, the member currently on task answers.",
+  "点成员头像打开个人主页（备注、模型、私聊、记忆本）。添加/移出只改本群成员，不会删除通讯录里的人，也不会把私聊或私密内容塞进这个群。": "Click a member avatar to open their profile (notes, model, DM, memory). Adding/removing only changes this group’s members; it does not delete contacts or put DMs/private content into this group."
 };
   const ATTRS={
   "aria-label=最小化": "Minimize",
@@ -552,7 +563,7 @@
   }
   document.documentElement.lang='en';
   document.title='AI Group Chat';
-  const SKIP='.bubble-text,.msg-content,.recording-report,.sys-note,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,.msg-name,.msg-avatar,.avatar,.avatar-me,.session-name,.preview,#chatTitle,#chatSub,textarea,script,style,code,pre';
+  const SKIP='.bubble-text,.msg-content,.recording-report,.discuss-card,.dc-side,.dc-hint,.quote-bar-text,textarea,script,style,code,pre';
   function enText(raw){
     const t=String(raw||'').trim(); if(!t) return null; if(TEXT[t]) return TEXT[t];
     let m=t.match(/^(\d+)\s*人$/); if(m) return m[1]+' members';
@@ -562,6 +573,14 @@
     m=t.match(/^昨天\s*(\d{1,2}:\d{2})$/); if(m) return 'Yesterday '+m[1];
     m=t.match(/^(\d+)\s*分钟前$/); if(m) return m[1]+' min ago';
     m=t.match(/^(\d+)\s*小时前$/); if(m) return m[1]+' hr ago';
+    m=t.match(/^成员\s*(\d+)\s*人$/); if(m) return m[1]+' members';
+    m=t.match(/^没有匹配「(.+)」的群聊$/); if(m) return 'No chats match “'+m[1]+'”';
+    m=t.match(/^群已创建。成员：(.+)$/); if(m) return 'Group created. Members: '+m[1];
+    m=t.match(/^已添加成员：(.+)$/); if(m) return 'Added members: '+m[1];
+    m=t.match(/^已移出成员：(.+)$/); if(m) return 'Removed members: '+m[1];
+    m=t.match(/^已与「(.+)」开始私聊。$/); if(m) return 'Started a DM with “'+m[1]+'”.';
+    m=t.match(/^发送未成功：(.*)$/); if(m) return 'Send failed: '+m[1];
+    if(t.indexOf('我：')===0) return 'Me: '+t.slice(2);
     return null;
   }
   function applyText(root){
