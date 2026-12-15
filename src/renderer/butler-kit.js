@@ -1946,8 +1946,41 @@
     return null;
   }
 
+  /* 管家模型配置自检：未选模型 / 缺 Key 时给出可操作提示；不在后台偷偷换模型。 */
+  function butlerConfigIssue(cfg) {
+    const en = typeof window !== 'undefined' && window.AIGC_LANG === 'en';
+    const row = cfg && cfg.aiModels && cfg.aiModels.butler;
+    if (!row || !row.provider) {
+      return en
+        ? 'Butler model is not configured. Open Settings → API & models → Butler model, choose a provider and model, then Save. Group chat needs the Butler model.'
+        : '管家模型未配置：请打开 设置 → 接口与模型 → 管家模型，选择服务商和模型并保存。群聊需要管家模型。';
+    }
+    const p = String(row.provider || '').toLowerCase();
+    const model = String(row.model || '').trim();
+    if (!model) {
+      return en
+        ? 'No Butler model is selected. Open Settings → API & models → Butler model and choose a model, then Save.'
+        : '管家模型未选择：请到 设置 → 接口与模型 → 管家模型 选择模型并保存。';
+    }
+    const labels = { deepseek: 'DeepSeek', xai: 'Grok (xAI)', ark: 'Doubao (Volcengine Ark)', openai: 'OpenAI', custom: 'Custom endpoint' };
+    const label = labels[p] || p;
+    const hasKey = !!(row.hasKey || row.hasOwnKey ||
+      (p === 'deepseek' && cfg && cfg.hasKey) ||
+      (p === 'xai' && cfg && cfg.hasXaiKey) ||
+      (p === 'ark' && cfg && cfg.hasArkKey));
+    if (!hasKey) {
+      const card = p === 'xai' ? 'Grok（xAI）' : p === 'deepseek' ? '默认接口（DeepSeek）' : p === 'ark' ? '全局豆包（火山方舟）' : label;
+      const cardEn = p === 'xai' ? 'Grok (xAI)' : p === 'deepseek' ? 'Default endpoint (DeepSeek)' : p === 'ark' ? 'Global Doubao (Volcengine Ark)' : label;
+      return en
+        ? 'Butler model (' + label + ') has no API key. Open Settings → API & models → ' + cardEn + ', enter the key and Save; otherwise group chat cannot be hosted.'
+        : '管家模型（' + label + '）缺少 API Key：请到 设置 → 接口与模型 → ' + card + ' 填写并保存；否则群聊无法主持。';
+    }
+    return '';
+  }
+
   return {
     BUTLER_ID: BUTLER_ID,
+    butlerConfigIssue: butlerConfigIssue,
     BUTLER_SYSTEM: BUTLER_SYSTEM,
     DEFAULT_POLICY: DEFAULT_POLICY,
     normalizePolicy: normalizePolicy,

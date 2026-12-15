@@ -22,13 +22,13 @@
     id: 'butler',
     name: '管家',
     short: 'B00',
-    provider: 'xai',
-    model: XAI_CHAT_MODEL,
-    baseURL: XAI_BASE,
+    provider: 'deepseek',
+    model: DEEPSEEK_PRO_MODEL,
+    baseURL: DEEPSEEK_BASE,
   };
 
   const SEED_MEMBERS = [
-    { id: 'A01', name: 'A01', short: 'A01', provider: 'xai', model: XAI_CHAT_MODEL, baseURL: XAI_BASE },
+    { id: 'A01', name: 'A01', short: 'A01', provider: 'deepseek', model: DEEPSEEK_PRO_MODEL, baseURL: DEEPSEEK_BASE },
     { id: 'A02', name: 'A02', short: 'A02', provider: 'deepseek', model: DEEPSEEK_FLASH_MODEL, baseURL: DEEPSEEK_BASE },
     { id: 'A03', name: 'A03', short: 'A03', provider: 'deepseek', model: DEEPSEEK_PRO_MODEL, baseURL: DEEPSEEK_BASE },
   ];
@@ -181,14 +181,7 @@
     return out;
   }
 
-  function isOldButlerDeepseekDefault(row) {
-    if (!row) return false;
-    const p = normalizeProvider(row.provider);
-    const m = String(row.model || '').trim();
-    return p === 'deepseek' && (m === DEEPSEEK_FLASH_MODEL || m === 'deepseek-flash');
-  }
-
-  function applyButlerGrokRoute(cfg, keep) {
+  function applyButlerDefaultRoute(cfg, keep) {
     const spec = BUTLER_MEMBER;
     cfg.aiModels[spec.id] = {
       provider: spec.provider,
@@ -198,7 +191,6 @@
       imageModel: (keep && keep.imageModel) || '',
       imageBaseURL: (keep && keep.imageBaseURL) || '',
     };
-    cfg.butlerRouteGrokVersion = BUTLER_ROUTE_GROK_VERSION;
   }
 
   function ensureButlerRoute(cfg) {
@@ -208,29 +200,11 @@
     const spec = BUTLER_MEMBER;
     const old = cfg.aiModels[spec.id];
     if (old && old.provider) {
-      const alreadyGrok =
-        normalizeProvider(old.provider) === 'xai' && String(old.model || '').trim() === XAI_CHAT_MODEL;
-      if (alreadyGrok) {
-        if ((cfg.butlerRouteGrokVersion || 0) < BUTLER_ROUTE_GROK_VERSION) {
-          cfg.butlerRouteGrokVersion = BUTLER_ROUTE_GROK_VERSION;
-          out.changed = true;
-          out.versionMarked = true;
-        } else {
-          out.skipped.push({ id: spec.id, reason: 'exists' });
-        }
-        return out;
-      }
-      if ((cfg.butlerRouteGrokVersion || 0) < BUTLER_ROUTE_GROK_VERSION && isOldButlerDeepseekDefault(old)) {
-        applyButlerGrokRoute(cfg, old);
-        out.changed = true;
-        out.upgraded = true;
-        out.added.push(spec.id);
-        return out;
-      }
+      // 已配置的管家模型一律保留（本地可继续用 xAI/Grok）；不再强制迁移到 Grok。
       out.skipped.push({ id: spec.id, reason: 'exists' });
       return out;
     }
-    applyButlerGrokRoute(cfg, null);
+    applyButlerDefaultRoute(cfg, null);
     out.added.push(spec.id);
     out.changed = true;
     return out;

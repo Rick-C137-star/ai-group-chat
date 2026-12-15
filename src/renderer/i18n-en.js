@@ -424,7 +424,17 @@
   "群聊信息": "Group info",
   "全员": "All",
   "继续讨论（再跑 10 轮）": "Continue (10 more rounds)",
-  "立即总结": "Summarize now"
+  "立即总结": "Summarize now",
+  "管家模型": "Butler model",
+  "群聊/评审由管家主持；这里选择它用哪个大模型（不会自动替你换）": "Group chats and reviews are hosted by the Butler; choose the model it uses here (never switched automatically)",
+  "服务商": "Provider",
+  "请选择服务商": "Select a provider",
+  "更多服务商 / 专属 Key：通讯录 → 管家 → 编辑资料": "More providers / dedicated key: Contacts → Butler → Edit profile",
+  "模型由你选；未选择或 Key 缺失时，群聊会提示并暂停。": "You choose the model; if unset or the key is missing, group chat pauses with a prompt.",
+  "检查": "Check",
+  "测试管家模型": "Test Butler model",
+  "请选择模型": "Select a model",
+  "可选：当你把管家或某个成员切到 Grok 时才需要；开源默认不要求 xAI": "Optional: only needed when you switch the Butler or a member to Grok; open-source defaults do not require xAI"
 };
   const ATTRS={
   "aria-label=最小化": "Minimize",

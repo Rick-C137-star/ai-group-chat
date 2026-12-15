@@ -9,9 +9,10 @@ Applies to v1.1.0 (2026-12-15). UI labels may change; trust the app's current wo
 ## 0. Quick start
 
 1. Install and launch **AI Group Chat** (Windows; unsigned installer).
-2. Open **Settings → API & models** and configure at least two keys:
-   - **DeepSeek API Key** — default chat for regular members (A02/A03 and any member without its own key).
-   - **xAI API Key** — the **Butler** (hosts group chats and delegates work) and A01 use Grok by default. **Group chat requires xAI.**
+2. Open **Settings → API & models** and configure a **DeepSeek API Key** (used by default chat and the default Butler model).
+   - Defaults: **Butler = DeepSeek (`deepseek-v4-pro`)**; A01/A02/A03 also DeepSeek; **xAI is not required**.
+   - The Butler model is your choice: Settings → API & models → **Butler model** (DeepSeek / Grok (xAI)); more providers / dedicated keys: Contacts → Butler → Edit profile.
+   - You only need an xAI key if you switch the Butler or a member to **Grok (xAI)**.
 3. Click **Save** at the bottom.
 4. Use **＋** on the chat page to create a DM or group; contacts can also start chats.
 5. In a **group chat**, state the goal; the Butler breaks it down and assigns members. **DMs** are one-to-one.
@@ -36,22 +37,23 @@ Applies to v1.1.0 (2026-12-15). UI labels may change; trust the app's current wo
 
 | Key | Used for | Required? | Where |
 |---|---|---|---|
-| **DeepSeek API Key** | Default chat for members without their own key (A02, A03, etc.) | **Yes, for basic chat** | Settings → API & models → Default endpoint (DeepSeek) |
-| **xAI API Key** (Grok) | **Butler** (group hosting, delegation, reviews) and A01's default model | **Yes, for group chat / Butler**; optional for DMs only | Settings → API & models → Grok (xAI) |
+| **DeepSeek API Key** | Default chat for members without their own key (A01/A02/A03, etc.) + **default Butler model** | **Yes, for basic chat and default group chat** | Settings → API & models → Default endpoint (DeepSeek) |
+| **xAI API Key** (Grok) | Optional: only if you switch the **Butler** or a member to Grok | **Optional** (not needed by open-source defaults; useful for local Grok setups) | Settings → API & models → Grok (xAI) |
 | **Doubao / Volcengine Ark API Key** | Image/video generation (e.g. the artist) | Optional | Settings → API & models → Global Doubao (Volcengine Ark) |
 | Search API key | Tavily / Bocha and similar providers | Optional; keyless providers are default | Settings → Web & vision |
 | Vision key | Image / video-frame understanding | Optional; without it: offline OCR / metadata only | Settings → Web & vision |
 | Custom endpoint key | Per-member OpenAI-compatible endpoint | Optional | Member profile (Contacts → member → model/API) |
 
-> Important: **a DeepSeek key cannot replace xAI**. Group chats are hosted by the Butler, which uses xAI Grok by default. Without xAI, group hosting fails (you may see “Butler is directing…” followed by an error/timeout).
+> Important: **group chats are hosted by the Butler; the Butler defaults to DeepSeek**. If the Butler model or its key is missing, sending a group message is blocked immediately with a clear prompt instead of failing silently. xAI is only needed if you switch the Butler to Grok. **You choose the model; the app never switches it behind your back.**
 
 ### 2.2 Enter keys in Settings
 
 1. Bottom-left **Settings** → **API & models**.
 2. In the matching card:
    - **Default endpoint (DeepSeek)**: click **Fill in / Change**, paste the key (`sk-…`).
-   - **Global Doubao (Volcengine Ark)**: paste the Ark API key.
-   - **Grok (xAI)**: paste the xAI key (`xai-…`).
+   - **Butler model**: choose provider **DeepSeek** (default) or **Grok (xAI)**, then a model (`deepseek-v4-pro` / `deepseek-chat` / `deepseek-flash`; xAI: `grok-4.7` / `grok-4.7-latest`). Click **Test Butler model** to verify; a warning appears if the model/key is missing.
+   - **Global Doubao (Volcengine Ark)**: optional, for image/video generation.
+   - **Grok (xAI)**: only needed when you select Grok (`xai-…`).
 3. Click **Save** at the bottom. After saving, only **Configured / Not configured** is shown; the key value is never displayed again.
 4. Verify: open a member's profile and click **Test connection**; or send “hello” in a DM.
 
@@ -76,7 +78,8 @@ Applies to v1.1.0 (2026-12-15). UI labels may change; trust the app's current wo
 |---|---|---|
 | `401` / Unauthorized / Invalid key | Wrong/expired key, accidental spaces | Re-paste key → Save |
 | `402` / insufficient balance / spending limit | Provider account out of credit/quota | Top up or switch key/model |
-| Group stuck on “Butler is directing…” then fails | xAI missing/quota/network timeout | Check xAI key; stop; verify DeepSeek in a member DM |
+| Group send blocked, prompts for Butler model/key | Butler model unselected or its key missing/unsaved | Settings → API & models → Butler model: pick provider + model, enter the key, Save, click **Test Butler model** |
+| Group says “Butler is directing…” then fails | Wrong model name/key, quota, or network timeout | Read the error; test the Butler model; check xAI/DeepSeek key and quota; stop |
 | Regular member does not reply | Missing DeepSeek or broken per-member key; network/quota | Read error bubble; check Settings/profile |
 | `UND_ERR_CONNECT_TIMEOUT` | Network/proxy/base URL unreachable | Check network, Base URL; retry |
 
@@ -103,10 +106,11 @@ Applies to v1.1.0 (2026-12-15). UI labels may change; trust the app's current wo
 
 ### 4.1 How it works
 
-- Every group (non-DM) is hosted by the **Butler** (xAI Grok by default). The Butler breaks down the goal, names members, assigns tasks, collects replies, summarizes, and asks you to decide.
+- Every group (non-DM) is hosted by the **Butler** (DeepSeek by default; switch to Grok or another model in Settings → Butler model). The Butler breaks down the goal, names members, assigns tasks, collects replies, summarizes, and asks you to decide.
 - Members do not simply talk over each other: the Butler calls specific members through tools; their replies are posted to the group; the Butler decides the next step (continue, pause, summarize, ask you).
 - The Butler is **not a 24/7 background daemon**: each round is triggered by one of your messages and ends when done. Hard limits: about 80 steps per round, about 120 seconds per model call; there is a stop button.
 - It does not control your screen, keyboard, mouse or system shell, and does not order/publish/change prices in other apps. It works inside this app: chatting, reading/writing local material, calling members, running reviews. External actions (publishing, payment, price changes) need your explicit approval.
+- **Missing or wrong configuration is surfaced:** if the Butler model is unselected or its key is missing, sending a group message is blocked with a prompt to open Settings → API & models → Butler model. Wrong model names, bad keys and quota errors are reported by the test button and in the group error bubble.
 
 ### 4.2 Create a group
 
@@ -178,8 +182,8 @@ A good task = **goal + scope + constraints + deliverable + acceptance + division
 ## 5. Members & models
 
 - Preset members (names, avatars, duties and models can be edited in Contacts/profile):
-  - **Butler (管家)**: xAI Grok; hosts group chats, delegates, organizes reviews;
-  - **A01 顾衡**: xAI Grok; architecture & plan review;
+  - **Butler (管家)**: DeepSeek (`deepseek-v4-pro`) by default; hosts group chats, delegates, organizes reviews; switchable in Settings/profile;
+  - **A01 顾衡**: DeepSeek (`deepseek-v4-pro`) by default; architecture & plan review; Grok (xAI) optional;
   - **A02 周子涵**: DeepSeek Flash; adversarial / red team;
   - **A03 审慎之**: DeepSeek Pro; acceptance.
 - New members: Contacts → **New contact**; set duty, model and optional dedicated key.
@@ -201,7 +205,7 @@ A good task = **goal + scope + constraints + deliverable + acceptance + division
 ## 7. FAQ
 
 **Group shows nothing but “Butler is directing…”**  
-Check xAI key/quota/network; check a member DM to verify DeepSeek; stop and retry; read the error bubble.
+First check the prompt: most often the Butler model is unselected or its key is missing — set it in Settings → API & models → Butler model and test. If configured, check key quota/model name/network; stop and retry; read the error bubble.
 
 **Why is there no “Who speaks” bar in a DM?**  
 A DM has only one AI; the bar appears only in groups.
@@ -245,7 +249,7 @@ npm run dev
 ## 9. Known limits (honest version)
 
 - Windows first; unsigned installer; macOS not notarized/verified.
-- Group chat / Butler depends on xAI Grok by default; without xAI, groups do not work (member DMs still work with DeepSeek).
+- Group chat is hosted by the Butler, which defaults to DeepSeek; you can switch it to Grok (xAI) or another model in Settings → Butler model. If the model is unselected or misconfigured, the app blocks group chat with a clear prompt (member DMs still work with DeepSeek).
 - The Butler is message-triggered, not a 24/7 autonomous monitor; no screen/keyboard/system-shell control; no cross-app ordering/publishing.
 - AI makes mistakes: amounts, prices, stock and external publishing must be human-verified. Do not let AI make the final call on those.
 - No commercial SLA; third-party model/search/media availability and billing follow their own terms.

@@ -25,7 +25,7 @@ Most "AI chat" apps give you one assistant in one thread. Real work needs a team
 ## Features
 
 - **Multi-AI group chat** — mention one agent, ask several, or let the lead assign work; agents see the shared transcript and their own role/memory.
-- **Bring your own keys (BYOK)** — DeepSeek / Volcano Ark / xAI and other OpenAI-compatible endpoints; keys are encrypted locally with Electron `safeStorage`.
+- **Bring your own keys (BYOK)** — DeepSeek by default (Butler and A01/A02/A03); Volcano Ark / xAI and other OpenAI-compatible endpoints are optional. The Butler model is selectable in Settings → Butler model; missing or misconfigured keys produce a clear prompt. Keys are encrypted locally with Electron `safeStorage`.
 - **Local-first data** — chats, memories, profiles, library, and rules live on your machine; no vendor backend.
 - **Image generation & local video editing** — optional media tools; 1-second clip editing works offline with bundled FFmpeg.
 - **Local OCR & document text** — Tesseract language packs and PDF/DOCX/XLSX/PPTX extraction.
@@ -44,7 +44,7 @@ SmartScreen may warn about an unknown publisher — choose **More info → Run a
 
 - Windows 10/11 x64 (primary)
 - Node.js 26+ for development
-- An AI API key (BYOK)
+- A DeepSeek API key (BYOK; xAI/Volcano Ark are optional)
 
 ## Quick start (development)
 

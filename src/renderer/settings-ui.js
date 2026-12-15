@@ -22,10 +22,10 @@
     vision: { input: 'cfgVisionKey', clear: null, empty: '可不填，自动复用执行官豆包' },
     xai: { input: 'cfgXaiKey', clear: 'cfgXaiClear', empty: '未配置，填自己的 xAI / Grok API Key',
       confirmTitle: '清除全局 Grok（xAI）密钥？',
-      confirmBody: '用全局 xAI 密钥聊天的成员（如 A01）会停下，直到你重新填写。确认后在底部点「保存」才真正清除。' }
+      confirmBody: '用全局 xAI 密钥聊天的成员（或把管家切到 Grok 时）会停下，直到你重新填写。确认后在底部点「保存」才真正清除。' }
   };
   // 点「保存」才生效的项（其余开关沿用原来的立即生效）
-  const TRACK = ['cfgBaseURL', 'cfgModel', 'cfgNetworkEnabled', 'cfgSearchProvider', 'cfgVisionEnabled', 'cfgVisionBase', 'cfgVisionModel', 'cfgCloseToTray', 'cfgAutoStart'];
+  const TRACK = ['cfgBaseURL', 'cfgModel', 'cfgNetworkEnabled', 'cfgSearchProvider', 'cfgVisionEnabled', 'cfgVisionBase', 'cfgVisionModel', 'cfgCloseToTray', 'cfgAutoStart', 'cfgButlerProvider', 'cfgButlerModel'];
   let has = { api: false, ark: false, search: false, vision: false, xai: false };
   let base = null, confirmFor = null, flashMsg = '', flashOk = true;
 

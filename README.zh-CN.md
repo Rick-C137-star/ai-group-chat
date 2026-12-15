@@ -25,7 +25,7 @@
 ## 功能
 
 - **多 AI 群聊**：点名一个、问多个，或让负责人分工；成员共享对话记录，各有职责与记忆。
-- **自带密钥（BYOK）**：DeepSeek / 火山方舟 / xAI 及其他 OpenAI 兼容接口；密钥用 Electron `safeStorage` 本地加密。
+- **自带密钥（BYOK）**：默认 DeepSeek（管家与 A01/A02/A03）；火山方舟 / xAI 及其他 OpenAI 兼容接口为可选。管家模型可在 设置 → 管家模型 选择；未配置或配置错误会明确提示。密钥用 Electron `safeStorage` 本地加密。
 - **本地优先数据**：聊天、记忆、档案、资料库、规则都在本机，没有自有后端。
 - **生图与本地剪辑**：可选媒体工具；1 秒剪辑可用随包 FFmpeg 离线完成。
 - **本地 OCR 与文档正文**：Tesseract 语言包 + PDF/DOCX/XLSX/PPTX 提取。
@@ -44,7 +44,7 @@ SmartScreen 可能提示「未知发布者」——选**更多信息 → 仍要�
 
 - Windows 10/11 x64（主力）
 - 开发需要 Node.js 26+
-- 自备 AI API Key（BYOK）
+- 自备 DeepSeek API Key（BYOK；xAI / 火山方舟可选）
 
 ## 快速开始（开发）
 

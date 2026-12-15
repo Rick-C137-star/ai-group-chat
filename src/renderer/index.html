@@ -242,7 +242,7 @@
             <div class="st-row"><div class="st-lbl">默认文生图型号</div><div class="st-ctl"><input id="cfgImageModel" class="st-input st-mono" type="text" placeholder="doubao-seedream-5-5-261028" spellcheck="false" maxlength="200" /><span class="st-help">任意成员需要画图时可调用，复用上方火山方舟密钥。仍须先在批准卡点「同意生成」才会花钱。成员个人主页可单独覆盖。改完点底部「保存」。</span></div></div>
           </div>
           <div class="st-card">
-            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-cpu)"></i></span><div><h3>Grok（xAI）</h3><p>OpenAI 兼容接口，用于 A01 等成员的对话与原生 tools 联网</p></div></div>
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-cpu)"></i></span><div><h3>Grok（xAI）</h3><p>可选：当你把管家或某个成员切到 Grok 时才需要；开源默认不要求 xAI</p></div></div>
             <div class="st-row"><div class="st-lbl">xAI API Key<small>和 DeepSeek、豆包不是同一个密钥</small></div><div class="st-ctl">
               <div class="st-key" data-key="xai" data-clear-box="cfgXaiClear">
                 <div class="st-field st-key-view"><span class="st-input st-mono"><i class="st-ico xs" style="--i:var(--ic-key)"></i><span class="st-key-text" data-key-text></span></span><span class="st-pill" data-key-pill></span><button type="button" class="st-btn sm" data-key-edit>更换</button><button type="button" class="st-btn sm danger" data-key-clear><i class="st-ico xs" style="--i:var(--ic-trash)"></i>清除</button></div>
@@ -250,6 +250,25 @@
                 <input type="checkbox" id="cfgXaiClear" hidden />
               </div>
               <span class="st-help">接口地址固定为 https://api.x.ai/v1。只显示「已配置 / 未配置」，不显示密钥内容。清除要再确认一次，并点「保存」才生效。退出应用时如果没改这项，不会覆盖已保存的 xAI 密钥。</span>
+            </div></div>
+          </div>
+          <div class="st-card">
+            <div class="st-card-head"><span class="st-hico"><i class="st-ico" style="--i:var(--ic-cpu)"></i></span><div><h3>管家模型</h3><p>群聊/评审由管家主持；这里选择它用哪个大模型（不会自动替你换）</p></div></div>
+            <div class="st-row"><div class="st-lbl">服务商</div><div class="st-ctl">
+              <select id="cfgButlerProvider" class="st-input">
+                <option value="">请选择服务商</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="xai">Grok（xAI）</option>
+              </select>
+              <span class="st-help">更多服务商 / 专属 Key：通讯录 → 管家 → 编辑资料</span>
+            </div></div>
+            <div class="st-row"><div class="st-lbl">模型</div><div class="st-ctl">
+              <select id="cfgButlerModel" class="st-input"><option value="">请选择模型</option></select>
+              <span class="st-help">模型由你选；未选择或 Key 缺失时，群聊会提示并暂停。</span>
+            </div></div>
+            <div class="st-row"><div class="st-lbl">检查</div><div class="st-ctl">
+              <button type="button" id="btnTestButlerModel" class="st-btn sm">测试管家模型</button>
+              <span id="cfgButlerStatus" class="st-help"></span>
             </div></div>
           </div>
         </section>

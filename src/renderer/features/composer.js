@@ -163,6 +163,25 @@ async function sendMessage() {
   }
   if(group.deletedAt)return;
   state.config = cfg;
+  const butlerInvolved = group.kind !== 'dm' || (window.ButlerKit && ButlerKit.isButlerDm(group, getAi));
+  const butlerIssue = (butlerInvolved && window.ButlerKit && ButlerKit.butlerConfigIssue) ? ButlerKit.butlerConfigIssue(cfg) : '';
+  if (butlerIssue) {
+    const pickedNoButler = consumeSpeakerPick(group.id);
+    const userMsgNoButler = pushUserMessage(group, text);
+    handleRememberCommand(group, text, pickedNoButler, userMsgNoButler);
+    group.messages.push({
+      id: uid(),
+      role: 'system-note',
+      content: (window.AIGC_LANG === 'en' ? 'Send failed: ' : '发送未成功：') + butlerIssue,
+      ts: now()
+    });
+    touchGroup(group);
+    input.value = '';
+    persist();
+    render();
+    syncSendButton();
+    return;
+  }
   const members = (group.memberIds || []).map(getAi).filter(Boolean);
   const anyRoleKey = members.some(a=>cfg.aiModels?.[a.id]?.hasKey||cfg.hasArkKey&&cfg.aiModels?.[a.id]?.provider==='ark');
   if (!cfg.hasKey && !anyRoleKey) {
