@@ -35,13 +35,15 @@ function renderGroupPanel() {
   const box = $('#gpMembers');
   if (!box) return;
   box.innerHTML = '';
-  // 真人
-  const me = document.createElement('button');
-  me.type = 'button';
-  me.className = 'gp-member';
-  me.innerHTML = `<span class="gp-avatar" style="background:${HUMAN.color}">${escapeHtml(HUMAN.short)}</span><span class="gp-member-name">${escapeHtml(HUMAN.name)}</span><span class="gp-member-role">${escapeHtml(HUMAN.title||'')}</span>`;
-  me.title = '我（真人）';
-  box.appendChild(me);
+  // 真人：群聊里显示；私聊只显示 AI 对方
+  if (!isDm) {
+    const me = document.createElement('button');
+    me.type = 'button';
+    me.className = 'gp-member';
+    me.innerHTML = `<span class="gp-avatar" style="background:${HUMAN.color}">${escapeHtml(HUMAN.short)}</span><span class="gp-member-name">${escapeHtml(HUMAN.name)}</span><span class="gp-member-role">${escapeHtml(HUMAN.title||'')}</span>`;
+    me.title = '我（真人）';
+    box.appendChild(me);
+  }
 
   (group.memberIds || []).forEach((id) => {
     const ai = getAi(id);
