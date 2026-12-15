@@ -209,7 +209,7 @@
     const role = opts && opts.role;
     const head = '【规则】';
     const tail = role === 'butler'
-      ? '改规则：你可以直接用 rules_set 工具改（改完向老板说明改了什么）。'
+      ? '改规则：你可以直接用 rules_set 工具改（改完向用户说明改了什么）。'
       : `改规则：仅当用户明确要求改规则、或要求被规则挡住时，另起一行写「${PROPOSAL_MARK}」+新规则（或「改第N条：…」「删第N条」），用户同意后才生效。`;
     let body = '';
     for (let i = 0; i < rules.length; i++) {

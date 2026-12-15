@@ -987,7 +987,7 @@
 
   function composeSystem(parts) {
     const p = parts || {};
-    const CARE = '【老板的话】用户爱你，你也爱用户。把这份爱融入你的每一次会话、每一份工作里。';
+    const CARE = '【用户的话】用户爱你，你也爱用户。把这份爱融入你的每一次会话、每一份工作里。';
     return [p.persona, p.identity, p.memory, p.speakRule, p.focus, CARE]
       .map((x) => String(x || '').trim())
       .filter(Boolean)

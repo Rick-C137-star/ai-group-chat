@@ -31,7 +31,7 @@ async function finalizeReply(ctx) {
             const toolText = '【工具结果·生图】成功：' + ((mr.item && mr.item.name) || '已生成') + '；尺寸：' + (mr.width || 1024) + 'x' + (mr.height || 1024) + '；模型：' + (mr.model || '') + '；画面描述：' + md.prompt;
             const secondMessages = messages.concat([
               { role: 'assistant', content: (md.clean && md.clean !== '（正在生图…）') ? md.clean : (result.content || '') },
-              { role: 'user', content: toolText + '\n（请基于以上工具结果回复老板刚才这句：' + userText + '）' }
+              { role: 'user', content: toolText + '\n（请基于以上工具结果回复用户刚才这句：' + userText + '）' }
             ]);
             let second = null;
             try {
@@ -81,7 +81,7 @@ async function finalizeReply(ctx) {
               const toolText = '【工具结果·剪辑】成功：' + ((er.item && er.item.name) || '成片') + '；时长：' + (er.seconds || '?') + ' 秒；方向：' + (er.orientation || '?') + '；分辨率：' + (er.width || '?') + 'x' + (er.height || '?') + '；字幕：' + (er.subtitles || 0) + ' 条；音频：' + (er.audio ? '保留原声' : '静音') + '；转场：' + (er.transition || 'none') + '；归一：' + (er.normalize || 'off') + '；分段：' + JSON.stringify(er.segments || []) + '；输出：' + (er.output || '');
               const secondMessages = messages.concat([
                 { role: 'assistant', content: (ed.clean && ed.clean !== '（正在剪辑…）') ? ed.clean : (result.content || '') },
-                { role: 'user', content: toolText + '\n（请基于以上工具结果回复老板刚才这句：' + userText + '）' }
+                { role: 'user', content: toolText + '\n（请基于以上工具结果回复用户刚才这句：' + userText + '）' }
               ]);
               let second = null;
               try {

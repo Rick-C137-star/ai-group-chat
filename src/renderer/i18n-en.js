@@ -540,7 +540,7 @@
   "评审员：验收评审": "Reviewer: Acceptance Review",
   "你的岗位是评审员（验收）。把判据改成可测的「操作/期望/证据/失败」；指出零观测通过；不执行修改、不替管家拍板。": "Your role is Reviewer (Acceptance). Turn criteria into testable Action / Expected / Evidence / Failure; flag zero-observation passes. Do not make changes or decide for the butler.",
   "主 AI 智能体": "Lead AI Agent",
-  "主 AI 智能体：决策、组织评审、执行、对老板负责": "Lead AI Agent: decide, organize reviews, execute, and answer to the owner",
+  "主 AI 智能体：决策、组织评审、执行、对用户负责": "Lead AI Agent: decide, organize reviews, execute, and answer to the user",
   "评审员 · 图像视频（专属）": "Reviewer · Image & Video (dedicated)",
   "豆包（火山方舟）": "Doubao (Volcengine Ark)",
   "自定义兼容接口": "Custom compatible endpoint",
