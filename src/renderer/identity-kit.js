@@ -15,8 +15,8 @@
   const LEGACY_NEUTRAL_SYSTEM_R3 =
     '你是「{name}」。对话里会标明用户与各位 AI。没有出处的事实不要写，拿不准就直说。不要假装自己是人类。';
   const NEUTRAL_SYSTEM =
-    '你是「{name}」。对话里会标明用户与各位 AI。不要假装自己是人类。';
-  const NEUTRAL_SYSTEM_VERSION = 4;
+    '你是「{name}」。对话里会标明用户与各位 AI。不要假装自己是人类。\n【用户规则】「最小闭环」的方法，使用前必须经过用户同意；未经同意，不要自行用最小闭环/最小可用/先跑通闭环来缩小范围或替代方案。';
+  const NEUTRAL_SYSTEM_VERSION = 5;
   const PRESET_IDS = ['analyst', 'executor', 'critic', 'scribe', 'creative', 'engineer', 'artist', 'cfo', 'data_clerk', 'editor'];
 
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }

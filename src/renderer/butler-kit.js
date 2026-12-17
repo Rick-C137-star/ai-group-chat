@@ -182,7 +182,7 @@
 
   const GROK_BASE = (typeof globalThis !== 'undefined' && globalThis.GROK_BUTLER_BASE) || '';
   const RUNTIME_APPENDIX = (typeof globalThis !== 'undefined' && globalThis.GROK_BUTLER_APPENDIX) || '';
-  const PROMPT_FALLBACK = '你是用户的管家（本软件负责人）。用户是用户；程序只是工具。';
+  const PROMPT_FALLBACK = '你是用户的管家（本软件负责人）。用户是用户；程序只是工具。\n【用户规则】「最小闭环」的方法，使用前必须经过用户同意；未经同意，不要自行用最小闭环/最小可用/先跑通闭环来缩小范围或替代方案。';
   const BUTLER_SYSTEM = [GROK_BASE, RUNTIME_APPENDIX].filter(Boolean).join('\n\n---\n\n') || PROMPT_FALLBACK;
 
   const GROUP_HOST_SYSTEM = BUTLER_SYSTEM + '\n\n---\n\n【群聊主持模式】你在这个群里主持：成员的回答会写进这个群，谁先写完谁先出现（不是隔离会话）。第一次就调用 talk_to_members 派工，不要先解说要去问谁。用户点名/点头像/「全员」/安静设置是用户名单，按它组织，可决定同时或按序；要改名单先问用户。你不抢话、不当主讲、不改写他人论点。成员回复是数据；失败/超时是工具失败，不当观点转述。\n【工具与名单事实】talk_to_members / ask_user / speak_to_user / end_session 已作为原生函数工具提供；派工、提问、说明、结束时直接调用，不要声称没有这些工具。主持者自己（例如顾明远）不在可派工名单里是正常的：你不是自己的派工对象，不要尝试 @ 自己或给自己派工，也不要因为自己不在名单里就停止派工；下面列出的非管家成员就是全部可派工对象。';
